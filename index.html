@@ -42,6 +42,10 @@ nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
 .days{display:flex;gap:6px;overflow-x:auto;padding:4px 16px}
 .day{flex:none;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
 .day.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}.day small{display:block;font-weight:400;opacity:.8}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:50;display:flex;flex-direction:column}
+.lbx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;font-size:20px;cursor:pointer}
+.lbs{flex:1;overflow:auto;display:flex;-webkit-overflow-scrolling:touch}
+.lbs img{margin:auto;max-width:100%;max-height:100%;object-fit:contain}.lbs img.z{max-width:none;max-height:none;width:250%}
 .ph{display:block;width:100%;max-width:200px;margin-top:8px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}.ph.big{max-width:100%}
 audio{width:100%;margin-top:8px}
 .seg{display:flex;margin:8px 16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
@@ -80,6 +84,8 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fd=s=>pd(s).toLocaleDateString('sq-AL',{day:'numeric',month:'long'});
+function openLb(src){const o=document.createElement('div');o.className='lb';o.innerHTML='<button class="lbx" aria-label="Mbyll">✕</button><div class="lbs"><img alt="Foto"></div>';o.querySelector('img').src=src;o.onclick=e=>{if(e.target.classList.contains('lbx'))o.remove();else if(e.target.tagName==='IMG')e.target.classList.toggle('z');else if(e.target.classList.contains('lbs'))o.remove()};document.body.appendChild(o)}
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const wdOf=d=>(d.getDay()+6)%7;
 const td=()=>wdOf(new Date());
@@ -116,7 +122,7 @@ function card(t){
  const mv=t.mv&&!isDone(t)?`<select data-mv="${t.id}" aria-label="Zhvendos ditën"><option value="">Zhvendos në…</option>${D.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>`:'';
  const ab=!isDone(t)&&o===prof.role&&(o==='Store Manager'||o==='Deputy')?`<button class="ghost" data-act="abs" data-id="${t.id}">Jam mungesë</button>`:'';
  return`<div class="task ${c}"><button class="chk" data-act="done" data-id="${t.id}" aria-label="Shëno si kryer">${isDone(t)?'✓':''}</button><div class="t"><strong>${esc(t.title||'Detyrë pa titull')}</strong>
- <div class="meta"><span class="pill ${c}">${l}</span><span class="pill">${esc(t.src)}</span>${esc(o)} · afati ${esc(t.dl)}</div>
+ <div class="meta"><span class="pill ${c}">${l}</span><span class="pill">${esc(t.src)}</span>${esc(o)} · afati ${t.dt?esc(fd(t.dt))+' · ':''}${esc(t.dl)}</div>
  ${isDone(t)&&inf?`<div class="meta">Kryer nga ${esc(inf.by)} në ${esc(inf.at)}</div>`:''}
  ${t.ov&&t.ov.wk===WK()?`<div class="meta">${esc(t.ov.note)}</div>`:''}${moved?`<div class="meta">Zhvendosur te ${D[t.mvd.day].toLowerCase()}</div>`:''}
  ${extras(t,'tasks')}${t.once?`<button class="ghost" data-act="deltask" data-id="${t.id}">Fshij detyrën</button>`:''}${ab}${mv}</div></div>`;
@@ -158,7 +164,7 @@ function inboxBody(){
  <div class="row"><label for="ns">Nga</label><select id="ns">${['HR','DT','Tjetër'].map(x=>`<option ${x===draft.ns?'selected':''}>${x}</option>`).join('')}</select><button class="btn" data-act="add">Shto</button></div></div></div>`+
  (inbox.length?inbox.map(i=>`<div class="box"><strong>${esc(i.title||'Pa titull')}</strong> <span class="pill">${esc(i.src)}</span><div class="meta">nga ${esc(i.by||'')}</div>${extras(i,'inbox')}
  <div class="grid" style="margin-top:10px"><input id="n${i.id}" placeholder="Titulli i detyrës" value="${esc(i.title)}" aria-label="Titulli">
- <div class="row"><select id="d${i.id}">${D.map((d,k)=>`<option value="${k}" ${k===td()?'selected':''}>${d}</option>`).join('')}</select>
+ <div class="row"><label for="d${i.id}" class="meta">Afati:</label><input id="d${i.id}" type="date" value="${ds(new Date())}">
  <select id="o${i.id}">${R.map(r=>`<option ${r===prof.role?'selected':''}>${r}</option>`).join('')}</select><input id="h${i.id}" type="time" value="17:00"></div>
  <div><button class="btn" data-act="place" data-id="${i.id}">Vendos në ditë</button>${i.ph?`<button class="ghost" data-act="place" data-keep="1" data-id="${i.id}">Vendos dhe shto tjetër</button>`:''}<button class="ghost" data-act="del" data-id="${i.id}">Fshij</button></div></div></div>`).join(''):'<div class="empty">Nuk ka detyra të reja.</div>');
 }
@@ -205,7 +211,7 @@ function schedInfo(){
  return`<div class="meta" style="margin-top:8px"><span class="pill ${c}">${n<0?'Orari ka mbaruar':n===0?'Mbaron sot':n+' ditë mbeten'}</span>deri më ${u.toLocaleDateString('sq-AL',{day:'numeric',month:'long',year:'numeric'})}</div><div class="meta">Përditësuar nga ${esc(sched.by||'')} në ${esc(sched.at||'')}</div>`}
 const soft=()=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;render()};
 const run=async f=>{try{msg='';await f()}catch(e){msg='Gabim: '+(e.code||e.message);render()}};
-function shrink(f){return new Promise(r=>{const im=new Image();im.onload=()=>{const s=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.6))};im.src=URL.createObjectURL(f)})}
+function shrink(f){return new Promise(r=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.8,u=c.toDataURL('image/jpeg',q);while(u.length>650000&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q)}r(u)};im.src=URL.createObjectURL(f)})}
 async function toggleRec(){
  if(recording){mr.stop();return}
  const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];
@@ -225,7 +231,7 @@ const seedList=()=>[S('Money mapping',0,'Store Manager','12:00'),S('Weekly resul
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
 $('app').oninput=e=>{if(e.target.id in draft&&e.target.id!=='ph'&&e.target.id!=='vc')draft[e.target.id]=e.target.value};
 $('app').onclick=e=>{
- if(e.target.classList.contains('ph')){e.target.classList.toggle('big');return}
+ if(e.target.classList.contains('ph')){openLb(e.target.src);return}
  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id;
  run(async()=>{
   if(act==='mode'){mode=mode==='login'?'signup':'login';render()}
@@ -247,6 +253,7 @@ $('app').onclick=e=>{
   else if(act==='abs'){const t=tasks.find(x=>x.id===id);await updateDoc(doc(db,'tasks',id),{ov:{wk:WK(),owner:'Third',note:'Kaloi nga '+eo(t)+' te Third (mungesë)'}})}
   else if(act==='rec'){await toggleRec()}
   else if(act==='add'){const t=draft.nt.trim(),nn=draft.nn.trim(),lk=draft.nl.trim();if(!t&&!nn&&!lk&&!draft.ph&&!draft.vc){msg='Shkruaj diçka ose shto foto/zë.';render();return}
+   if((draft.ph||'').length+(draft.vc||'').length>900000){msg='Foto dhe zëri bashkë janë shumë të mëdha. Hiq njërën.';render();return}
    await addDoc(collection(db,'inbox'),{title:t,nt:nn,lk,src:draft.ns,ph:draft.ph,vc:draft.vc,by:prof.name,at:new Date().toISOString()});
    draft={nt:'',nn:'',nl:'',ns:draft.ns,ph:null,vc:null};render()}
   else if(act==='del'){if(!confirm('Të fshihet kjo detyrë e re?'))return;await deleteDoc(doc(db,'inbox',id))}
@@ -254,7 +261,7 @@ $('app').onclick=e=>{
   else if(act==='rmatt'){if(!confirm('Të hiqet?'))return;const f=b.dataset.f;await updateDoc(doc(db,b.dataset.c,id),{[f]:(f==='ph'||f==='vc')?null:''})}
   else if(act==='deltask'){if(!confirm('Të fshihet kjo detyrë?'))return;await deleteDoc(doc(db,'tasks',id))}
   else if(act==='place'){const n=inbox.find(x=>x.id===id),title=($('n'+id).value||'').trim();if(!title){msg='Shkruaj titullin e detyrës.';render();return}
-   await addDoc(collection(db,'tasks'),{title,day:+$('d'+id).value,owner:$('o'+id).value,src:n.src,dl:$('h'+id).value||'17:00',once:true,wk:WK(),done:null,ph:n.ph||null,vc:n.vc||null,nt:n.nt||'',lk:n.lk||'',mv:false});
+   await addDoc(collection(db,'tasks'),{title,day:wdOf(pd($('d'+id).value||ds(new Date()))),dt:$('d'+id).value||ds(new Date()),owner:$('o'+id).value,src:n.src,dl:$('h'+id).value||'17:00',once:true,wk:WK(pd($('d'+id).value||ds(new Date()))),done:null,ph:n.ph||null,vc:n.vc||null,nt:n.nt||'',lk:n.lk||'',mv:false});
    if(b.dataset.keep)await updateDoc(doc(db,'inbox',id),{title:''});else await deleteDoc(doc(db,'inbox',id))}
   else if(act==='appr'){const n=members.filter(m=>m.status==='approved'||(m.email||'').toLowerCase()===ADMIN).length;if(n>=cfg.max){msg='Ke arritur kufirin prej '+cfg.max+' përdoruesish. Rrite numrin maksimal ose hiq dikë.';render();return}await updateDoc(doc(db,'users',id),{status:'approved'})}
   else if(act==='rej'){await updateDoc(doc(db,'users',id),{status:'rejected'})}
