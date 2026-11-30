@@ -63,6 +63,7 @@ audio{width:100%;margin-top:8px}
   <button data-act="tab" data-t="sot">Sot</button>
   <button data-act="tab" data-t="inbox">Të reja</button>
   <button data-act="tab" data-t="java">Kalendari</button>
+  <button data-act="tab" data-t="admin" id="navAdmin" hidden>Admin</button>
 </nav>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -92,7 +93,10 @@ const ed=t=>t.mvd&&t.mvd.wk===WK()?t.mvd.day:t.day;
 const eo=t=>t.ov&&t.ov.wk===WK()?t.ov.owner:t.owner;
 const inWeek=t=>!t.once||t.wk===WK();
 const tasksOn=d=>{const w=WK(d),wd=wdOf(d),s=ds(d);return tasks.filter(t=>t.once?ds(addDays(monOf(t.wk),t.day))===s:(((t.mvd&&t.mvd.wk===w)?t.mvd.day:t.day)===wd&&(!t.cr||s>=t.cr)))};
-let user=null,prof=null,tasks=[],inbox=[],sched={},tab='sot',selDay=td(),mode='login',msg='',unsubs=[];
+const ADMIN='shkodran.a06@gmail.com';
+let user=null,prof=null,tasks=[],inbox=[],sched={},tab='sot',selDay=td(),mode='login',msg='',unsubs=[],members=[],cfg={max:4},loaded=false,subbed=false,unProf=null;
+const isAdmin=()=>!!(user&&user.email&&user.email.toLowerCase()===ADMIN);
+const isOK=()=>isAdmin()||!!(prof&&prof.status==='approved');
 let calMode='week',cy=new Date().getFullYear(),cm=new Date().getMonth(),sel=ds(new Date());
 let draft={nt:'',nn:'',nl:'',ns:'HR',ph:null,vc:null},recording=false,mr=null,rt=null;
 const pushOn=()=>{try{return localStorage.getItem('push')==='1'}catch(e){return false}};
@@ -159,6 +163,14 @@ function inboxBody(){
  <div><button class="btn" data-act="place" data-id="${i.id}">Vendos në ditë</button>${i.ph?`<button class="ghost" data-act="place" data-keep="1" data-id="${i.id}">Vendos dhe shto tjetër</button>`:''}<button class="ghost" data-act="del" data-id="${i.id}">Fshij</button></div></div></div>`).join(''):'<div class="empty">Nuk ka detyra të reja.</div>');
 }
 const CHARS=`<div style="margin:8px 16px"><svg width="100%" viewBox="0 0 380 270" role="img" aria-label="Menaxherët"><rect width="380" height="270" rx="14" fill="#8aa4ff"/><g transform="translate(-37,4) scale(0.8)"><ellipse cx="190" cy="318" rx="70" ry="8" fill="#6f8bf0"/><rect x="154" y="190" width="34" height="100" rx="8" fill="#3b4252"/><rect x="192" y="190" width="34" height="100" rx="8" fill="#3b4252"/><ellipse cx="168" cy="300" rx="22" ry="10" fill="#fff"/><ellipse cx="212" cy="300" rx="22" ry="10" fill="#fff"/><rect x="132" y="118" width="22" height="72" rx="11" fill="#1f2430"/><rect x="226" y="118" width="22" height="72" rx="11" fill="#1f2430"/><circle cx="143" cy="196" r="10" fill="#f2c29b"/><circle cx="237" cy="196" r="10" fill="#f2c29b"/><rect x="148" y="108" width="84" height="92" rx="16" fill="#1f2430"/><rect x="176" y="98" width="28" height="18" rx="6" fill="#f2c29b"/><text x="158" y="146" style="font:600 14px system-ui,sans-serif;fill:#fff">PB</text><rect x="200" y="132" width="26" height="14" rx="3" fill="#fff"/><rect x="204" y="136" width="14" height="2" fill="#6b7690"/><rect x="204" y="140" width="10" height="2" fill="#6b7690"/><circle cx="190" cy="74" r="32" fill="#f2c29b"/><ellipse cx="160" cy="76" rx="4" ry="9" fill="#2b2118"/><ellipse cx="220" cy="76" rx="4" ry="9" fill="#2b2118"/><circle cx="179" cy="80" r="3" fill="#2b2118"/><circle cx="201" cy="80" r="3" fill="#2b2118"/><path d="M181 92 Q190 100 199 92" fill="none" stroke="#2b2118" stroke-width="2.5" stroke-linecap="round"/><path d="M156 66 C156 32 224 32 224 66 Z" fill="#1f2430"/><circle cx="190" cy="36" r="3" fill="#3b4252"/><rect x="150" y="62" width="80" height="9" rx="4.5" fill="#11141c"/></g><g transform="translate(113,4) scale(0.8)"><ellipse cx="190" cy="318" rx="70" ry="8" fill="#6f8bf0"/><rect x="150" y="62" width="80" height="84" rx="34" fill="#5a3a22"/><rect x="154" y="190" width="34" height="100" rx="8" fill="#3b4252"/><rect x="192" y="190" width="34" height="100" rx="8" fill="#3b4252"/><ellipse cx="168" cy="300" rx="22" ry="10" fill="#fff"/><ellipse cx="212" cy="300" rx="22" ry="10" fill="#fff"/><rect x="134" y="120" width="20" height="70" rx="10" fill="#1f2430"/><rect x="226" y="120" width="20" height="70" rx="10" fill="#1f2430"/><circle cx="144" cy="196" r="10" fill="#e8b48c"/><circle cx="236" cy="196" r="10" fill="#e8b48c"/><rect x="150" y="108" width="80" height="92" rx="16" fill="#1f2430"/><rect x="177" y="98" width="26" height="18" rx="6" fill="#e8b48c"/><text x="158" y="146" style="font:600 14px system-ui,sans-serif;fill:#fff">PB</text><rect x="198" y="132" width="26" height="14" rx="3" fill="#fff"/><rect x="202" y="136" width="14" height="2" fill="#6b7690"/><rect x="202" y="140" width="10" height="2" fill="#6b7690"/><circle cx="190" cy="74" r="30" fill="#e8b48c"/><circle cx="177" cy="80" r="3" fill="#2b2118"/><circle cx="203" cy="80" r="3" fill="#2b2118"/><circle cx="170" cy="90" r="4" fill="#f2a1a1"/><circle cx="210" cy="90" r="4" fill="#f2a1a1"/><path d="M182 92 Q190 99 198 92" fill="none" stroke="#2b2118" stroke-width="2.5" stroke-linecap="round"/><path d="M158 66 C158 32 222 32 222 66 Z" fill="#1f2430"/><circle cx="190" cy="36" r="3" fill="#3b4252"/><rect x="152" y="62" width="76" height="9" rx="4.5" fill="#11141c"/><rect x="149" y="66" width="8" height="46" rx="4" fill="#5a3a22"/><rect x="223" y="66" width="8" height="46" rx="4" fill="#5a3a22"/></g></svg></div>`;
+function adminBody(){
+ const pend=members.filter(m=>m.status==='pending'),act=members.filter(m=>m.status==='approved'||(m.email||'').toLowerCase()===ADMIN),rej=members.filter(m=>m.status==='rejected');
+ const row=(m,b)=>`<div class="box"><strong>${esc(m.name)}</strong> <span class="pill">${esc(m.role)}</span><div class="meta">${esc(m.email)}</div><div>${b}</div></div>`;
+ return`<div class="box"><b>Numri maksimal i përdoruesve</b><div class="row" style="margin-top:8px"><input id="mx" type="number" min="1" max="20" style="width:80px" value="${cfg.max}"><span class="meta">Aktivë: ${act.length} nga ${cfg.max}</span></div></div>
+ <h2>Kërkesa në pritje (${pend.length})</h2>${pend.length?pend.map(m=>row(m,`<button class="btn" data-act="appr" data-id="${m.id}">Prano</button> <button class="ghost" data-act="rej" data-id="${m.id}">Refuzo</button>`)).join(''):'<div class="empty">Nuk ka kërkesa.</div>'}
+ <h2>Të pranuarit</h2>${act.map(m=>row(m,(m.email||'').toLowerCase()===ADMIN?'<span class="meta">Admin (ti)</span>':`<button class="ghost" data-act="revoke" data-id="${m.id}">Hiq qasjen</button>`)).join('')||'<div class="empty">Askush ende.</div>'}
+ ${rej.length?`<h2>Të refuzuarit (${rej.length})</h2>${rej.map(m=>row(m,`<button class="ghost" data-act="appr" data-id="${m.id}">Prano përsëri</button>`)).join('')}`:''}`;
+}
 function render(){
  const a=$('app'),nv=$('nav');
  if(!user){nv.hidden=true;a.innerHTML=`<header><h1>Detyrat</h1><div class="sub">Vetëm për menaxherët</div></header>${CHARS}
@@ -166,11 +178,15 @@ function render(){
  <label for="pw">Fjalëkalimi</label><input id="pw" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}">
  <button class="btn" data-act="${mode==='login'?'login':'signup'}">${mode==='login'?'Hyr':'Krijo llogari'}</button>
  <button class="lnk" data-act="mode">${mode==='login'?'Llogari e re?':'Kam llogari, hyr'}</button></div></div>${msg?`<p class="err">${esc(msg)}</p>`:''}`;return}
+ if(!loaded){nv.hidden=true;a.innerHTML='<p class="empty">Po ngarkohet…</p>';return}
  if(!prof){nv.hidden=true;a.innerHTML=`<header><h1>Profili</h1><div class="sub">Plotëso një herë</div></header>
  <div class="box"><div class="grid"><label for="pn">Emri yt</label><input id="pn" placeholder="p.sh. Shkodran"><label for="pr">Roli</label>
  <select id="pr">${R.map(r=>`<option>${r}</option>`).join('')}</select><button class="btn" data-act="saveprof">Ruaj</button></div></div>${msg?`<p class="err">${esc(msg)}</p>`:''}`;return}
- nv.hidden=false;nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- const head=`<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})}</div>
+ if(!isOK()){const rj=prof.status==='rejected';nv.hidden=true;a.innerHTML=`<header><h1>${rj?'Qasja nuk u miratua':'Kërkesa u dërgua'}</h1><div class="sub">${rj?'Administratori nuk e miratoi këtë llogari.':'Po pret miratimin nga administratori. Faqja hapet vetë kur të pranohesh.'}</div></header>${CHARS}<div class="box"><div class="meta">${esc(prof.name)} · ${esc(prof.role)}</div><button class="lnk" data-act="logout">Dil</button></div>`;return}
+ nv.hidden=false;const na=$('navAdmin');na.hidden=!isAdmin();const pc=members.filter(m=>m.status==='pending').length;na.textContent='Admin'+(pc?' ('+pc+')':'');
+ if(tab==='admin'&&!isAdmin())tab='sot';
+ nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ const head=`<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})}</div>
  <div class="me">${esc(prof.name)} · ${esc(prof.role)} <button class="lnk" data-act="logout">Dil</button>${pushOn()?'<span class="pill ok">🔔 Njoftimet aktive</span>':'<button class="ghost" style="margin:0" data-act="push">Aktivizo njoftimet</button>'}</div></header>`;
  let body='';
  if(tab==='sot'){
@@ -180,7 +196,7 @@ function render(){
   ${schedInfo()}</div>
   ${tasks.length?'':`<div class="box"><div class="meta" style="margin-bottom:8px">Nuk ka ende detyra.</div><button class="btn" data-act="seed">Shto detyrat javore standarde</button></div>`}
   ${late.length?`<h2>Të vonuara</h2>${late.map(card).join('')}`:''}<h2>Sot</h2>${dayList(td())}`;
- }else if(tab==='inbox')body=inboxBody();else body=calBody();
+ }else if(tab==='inbox')body=inboxBody();else if(tab==='admin'&&isAdmin())body=adminBody();else body=calBody();
  a.innerHTML=head+body+(msg?`<p class="err">${esc(msg)}</p>`:'');
 }
 function schedInfo(){
@@ -216,7 +232,7 @@ $('app').onclick=e=>{
   else if(act==='login'){await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}
   else if(act==='signup'){await createUserWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}
   else if(act==='logout'){await signOut(auth)}
-  else if(act==='saveprof'){const n=$('pn').value.trim();if(!n)return;prof={name:n,role:$('pr').value,email:user.email};await setDoc(doc(db,'users',user.uid),prof);sub();render()}
+  else if(act==='saveprof'){const n=$('pn').value.trim();if(!n)return;await setDoc(doc(db,'users',user.uid),{name:n,role:$('pr').value,email:user.email,status:isAdmin()?'approved':'pending'})}
   else if(act==='day'){selDay=+b.dataset.d;render()}
   else if(act==='cm'){calMode=b.dataset.m;render()}
   else if(act==='sd'){sel=b.dataset.s;render()}
@@ -240,6 +256,9 @@ $('app').onclick=e=>{
   else if(act==='place'){const n=inbox.find(x=>x.id===id),title=($('n'+id).value||'').trim();if(!title){msg='Shkruaj titullin e detyrës.';render();return}
    await addDoc(collection(db,'tasks'),{title,day:+$('d'+id).value,owner:$('o'+id).value,src:n.src,dl:$('h'+id).value||'17:00',once:true,wk:WK(),done:null,ph:n.ph||null,vc:n.vc||null,nt:n.nt||'',lk:n.lk||'',mv:false});
    if(b.dataset.keep)await updateDoc(doc(db,'inbox',id),{title:''});else await deleteDoc(doc(db,'inbox',id))}
+  else if(act==='appr'){const n=members.filter(m=>m.status==='approved'||(m.email||'').toLowerCase()===ADMIN).length;if(n>=cfg.max){msg='Ke arritur kufirin prej '+cfg.max+' përdoruesish. Rrite numrin maksimal ose hiq dikë.';render();return}await updateDoc(doc(db,'users',id),{status:'approved'})}
+  else if(act==='rej'){await updateDoc(doc(db,'users',id),{status:'rejected'})}
+  else if(act==='revoke'){if(!confirm('Të hiqet qasja?'))return;await updateDoc(doc(db,'users',id),{status:'rejected'})}
   else if(act==='push'){
    if(VAPID.startsWith('PUT_')){msg='Çelësi VAPID nuk është vendosur ende.';render();return}
    if(typeof Notification==='undefined'){msg='Hape app-in nga ikona në ekranin kryesor (iOS 16.4 ose më i ri) dhe provo përsëri.';render();return}
@@ -255,21 +274,27 @@ $('app').onclick=e=>{
 $('app').onchange=e=>{
  const el=e.target;
  if(el.id==='wk')run(()=>setDoc(doc(db,'meta','schedule'),{until:el.value,by:prof.name,at:hm()}));
+ else if(el.id==='mx')run(()=>setDoc(doc(db,'config','settings'),{max:Math.max(1,+el.value||1)}));
  else if(el.id==='ns'){draft.ns=el.value}
  else if(el.id==='np'&&el.files[0])run(async()=>{draft.ph=await shrink(el.files[0]);render()});
  else if(el.dataset.mv!==undefined&&el.value!=='')run(()=>updateDoc(doc(db,'tasks',el.dataset.mv),{mvd:{wk:WK(),day:+el.value}}));
 };
 function sub(){
- unsubs.forEach(f=>f());
- unsubs=[onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));soft()}),
+ unsubs.forEach(f=>f());subbed=true;
+ unsubs=[onSnapshot(collection(db,'config'),s=>{const d=s.docs.find(x=>x.id==='settings');cfg={max:d&&d.data().max||4};soft()},()=>{}),...(isAdmin()?[onSnapshot(collection(db,'users'),s=>{members=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{})]:[]),onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));soft()}),
  onSnapshot(collection(db,'inbox'),s=>{inbox=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||'').localeCompare(a.at||''));soft()}),
  onSnapshot(doc(db,'meta','schedule'),s=>{sched=s.exists()?s.data():{};soft()})];
 }
-onAuthStateChanged(auth,async u=>{
- user=u;msg='';
- if(!u){prof=null;unsubs.forEach(f=>f());unsubs=[];tasks=[];inbox=[];render();return}
- try{const s=await getDoc(doc(db,'users',u.uid));prof=s.exists()?s.data():null}catch(e){msg='Gabim: '+(e.code||e.message)}
- if(prof)sub();render();
+onAuthStateChanged(auth,u=>{
+ user=u;msg='';loaded=false;subbed=false;
+ unsubs.forEach(f=>f());unsubs=[];if(unProf){unProf();unProf=null}
+ prof=null;tasks=[];inbox=[];members=[];
+ render();
+ if(!u)return;
+ unProf=onSnapshot(doc(db,'users',u.uid),s=>{prof=s.exists()?s.data():null;loaded=true;
+  if(isOK()&&!subbed)sub();
+  if(!isOK()&&subbed){unsubs.forEach(f=>f());unsubs=[];subbed=false}
+  render()},e=>{loaded=true;msg='Gabim: '+(e.code||e.message);render()});
 });
 render();
 </script>
