@@ -172,7 +172,7 @@ const CHARS=`<div style="margin:8px 16px"><svg width="100%" viewBox="0 0 380 270
 function adminBody(){
  const pend=members.filter(m=>m.status==='pending'),act=members.filter(m=>m.status==='approved'||(m.email||'').toLowerCase()===ADMIN),rej=members.filter(m=>m.status==='rejected');
  const row=(m,b)=>`<div class="box"><strong>${esc(m.name)}</strong> <span class="pill">${esc(m.role)}</span><div class="meta">${esc(m.email)}</div><div>${b}</div></div>`;
- return`<div class="box"><b>Numri maksimal i përdoruesve</b><div class="row" style="margin-top:8px"><input id="mx" type="number" min="1" max="20" style="width:80px" value="${cfg.max}"><span class="meta">Aktivë: ${act.length} nga ${cfg.max}</span></div></div>
+ return`<div class="box"><b>Detyrat javore standarde</b><div class="meta" style="margin:6px 0">Përditëson afatet dhe shton detyrat e reja sipas listës.</div><button class="btn" data-act="sync">Rifresko detyrat javore</button></div><div class="box"><b>Numri maksimal i përdoruesve</b><div class="row" style="margin-top:8px"><input id="mx" type="number" min="1" max="20" style="width:80px" value="${cfg.max}"><span class="meta">Aktivë: ${act.length} nga ${cfg.max}</span></div></div>
  <h2>Kërkesa në pritje (${pend.length})</h2>${pend.length?pend.map(m=>row(m,`<button class="btn" data-act="appr" data-id="${m.id}">Prano</button> <button class="ghost" data-act="rej" data-id="${m.id}">Refuzo</button>`)).join(''):'<div class="empty">Nuk ka kërkesa.</div>'}
  <h2>Të pranuarit</h2>${act.map(m=>row(m,(m.email||'').toLowerCase()===ADMIN?'<span class="meta">Admin (ti)</span>':`<button class="ghost" data-act="revoke" data-id="${m.id}">Hiq qasjen</button>`)).join('')||'<div class="empty">Askush ende.</div>'}
  ${rej.length?`<h2>Të refuzuarit (${rej.length})</h2>${rej.map(m=>row(m,`<button class="ghost" data-act="appr" data-id="${m.id}">Prano përsëri</button>`)).join('')}`:''}`;
@@ -222,11 +222,23 @@ async function toggleRec(){
  mr.start();recording=true;rt=setTimeout(()=>{if(mr.state==='recording')mr.stop()},60000);render();
 }
 const S=(title,day,owner,dl,mv)=>({title,day,owner,dl,mv:!!mv,src:'Rutinë',once:false,done:null,ph:null,cr:ds(new Date())});
-const seedList=()=>[S('Money mapping',0,'Store Manager','12:00'),S('Weekly results',0,'Store Manager','15:00'),S('Weekly clock',0,'Deputy','15:00'),
- S('Përgatitja e delivery-t (mëngjes)',0,'Third','10:30',1),S('Pranimi i delivery-t (mbyllje)',0,'Key Holder','21:00',1),
- S('Përgatitja e delivery-t (mëngjes)',3,'Third','10:30',1),S('Pranimi i delivery-t (mbyllje)',3,'Key Holder','21:00',1),
+const seedList=()=>[
+ ...[0,1,2,3,4,5,6].map(d=>S('Briefing në mëngjes',d,'Store Manager','10:00')),
+ S('Weekly results',0,'Store Manager','09:30'),S('Weekly clock',0,'Deputy','09:30'),S('Money mapping',0,'Store Manager','10:30'),
+ S('Përgatitja e delivery-t',0,'Third','12:00',1),S('Kontrollo nëse ka General Return',0,'Key Holder','16:00'),S('Pranimi i delivery-t',0,'Key Holder','22:20',1),
+ S('Përgatit coin order',1,'Third','14:00'),
+ S('Përgatitja e delivery-t',3,'Third','12:00',1),S('Pranimi i delivery-t',3,'Key Holder','22:20',1),
+ S('Dërgo email për coin order',4,'Third','12:00'),
  ...[2,5].flatMap(d=>[S('Fotot e dyqanit',d,'Third','17:00'),S('Check i dyqanit',d,'Deputy','17:00')]),
  ...[2,3,5,6].map(d=>S('Setup ose general return në depo',d,'Key Holder',d===6?'14:00':'19:00'))];
+async function syncRoutines(){
+ const want=seedList(),key=t=>t.title+'|'+t.day,have=tasks.filter(t=>!t.once),used=new Set(),bt=writeBatch(db);let add=0,upd=0,del=0;
+ for(const w of want){const ex=have.find(t=>key(t)===key(w)&&!used.has(t.id));
+  if(ex){used.add(ex.id);bt.update(doc(db,'tasks',ex.id),{dl:w.dl,owner:w.owner,mv:w.mv});upd++}
+  else{bt.set(doc(collection(db,'tasks')),w);add++}}
+ for(const t of have){if(!used.has(t.id)){bt.delete(doc(db,'tasks',t.id));del++}}
+ await bt.commit();alert('U përditësuan '+upd+', u shtuan '+add+', u hoqën '+del+' detyra javore.');
+}
 
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
 $('app').oninput=e=>{if(e.target.id in draft&&e.target.id!=='ph'&&e.target.id!=='vc')draft[e.target.id]=e.target.value};
@@ -246,6 +258,7 @@ $('app').onclick=e=>{
   else if(act==='mn'){cm++;if(cm>11){cm=0;cy++}render()}
   else if(act==='yp'){cy--;render()}else if(act==='yn'){cy++;render()}
   else if(act==='ym'){cm=+b.dataset.m;calMode='month';render()}
+  else if(act==='sync'){if(!isAdmin()||!confirm('Të përditësohen detyrat javore sipas listës së re?'))return;await syncRoutines()}
   else if(act==='seed'){const bt=writeBatch(db);seedList().forEach(t=>bt.set(doc(collection(db,'tasks')),t));await bt.commit()}
   else if(act==='done'){const t=tasks.find(x=>x.id===id),w=WK(),k='hist.'+hk(w);
    if(isDone(t))await updateDoc(doc(db,'tasks',id),{[k]:deleteField(),done:null});
