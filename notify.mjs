@@ -23,9 +23,12 @@ const tokenDocs = (await db.collection('tokens').get()).docs;
 const allTokens = tokenDocs.filter(d => isOk(users.get(d.data().uid)));
 const adminTokens = tokenDocs.filter(d => ((users.get(d.data().uid) || {}).email || '').toLowerCase() === ADMIN);
 
+console.log('users', users.size, 'tokens', tokenDocs.length, 'approved tokens', allTokens.length, 'admin tokens', adminTokens.length, 'event', process.env.GITHUB_EVENT_NAME);
+
 async function send(docs, title, body) {
-  if (!docs.length) return;
+  if (!docs.length) { console.log('no tokens for', title); return; }
   const res = await fcm.sendEach(docs.map(d => ({ token: d.id, data: { title, body }, webpush: { headers: { Urgency: 'high' } } })));
+  res.responses.forEach(r => { if (!r.success) console.log('fail', r.error?.code, r.error?.message); });
   await Promise.all(res.responses.map(async (r, i) => {
     if (!r.success && /not-registered|invalid-registration/.test(r.error?.code || '')) await docs[i].ref.delete();
   }));
@@ -61,6 +64,8 @@ if (!firstRun && hour >= 9 && hour < 14 && state.daily !== today) {
   await send(allTokens, 'Orari, ora 09:00', body);
   daily = today;
 }
+
+if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') await send(adminTokens, 'Provë', 'Njoftimet punojnë ✓');
 
 await stateRef.set({
   seenInbox: inbox.map(d => d.id).slice(-300),
