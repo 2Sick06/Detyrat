@@ -59,6 +59,15 @@ audio{width:100%;margin-top:8px}
 .rr,.rh{display:grid;grid-template-columns:58px 1fr 1fr 1fr;gap:6px;align-items:center;margin:6px 16px}.rh{font-size:12px;color:var(--mute);margin-bottom:0}.rr input{width:100%;min-width:0;padding:10px 6px;text-align:right}.rd{display:flex;flex-direction:column;font-size:14px}
 .st{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0;font-size:15px}.st span{color:var(--mute)}.st b{text-align:right}
 .tw{overflow-x:auto;margin:6px 16px}.rt{border-collapse:collapse;width:100%;min-width:440px;font-size:13px}.rt th,.rt td{border:1px solid var(--line);padding:4px 3px;text-align:center}.rt th{background:var(--card);font-weight:600}.rt small{font-weight:400;color:var(--mute)}.rt td input{width:100%;min-width:0;padding:7px 2px;text-align:center;border-radius:6px}.rt tr.tot td,.rt tr.tot th{font-weight:800;background:var(--card)}
+.zip{position:fixed;inset:0;z-index:60;touch-action:none;overflow:hidden}
+.zh{position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 2px,transparent 2px 5px),repeating-linear-gradient(45deg,rgba(0,0,0,.14) 0 2px,transparent 2px 5px),linear-gradient(180deg,#38558f,#1c2e56);transition:transform .55s cubic-bezier(.6,0,.2,1)}
+.zl.out{transform:translateX(-110%)}.zr.out{transform:translateX(110%)}
+.zt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.zip.fin .zt,.zip.fin .zs,.zip.fin .ztxt,.zip.fin .zskip{opacity:0;transition:opacity .3s}
+.zs{position:absolute;left:50%;top:8%;width:40px;height:58px;margin-left:-20px;margin-top:-12px;border-radius:10px;border:0;background:linear-gradient(135deg,#f6e2a0,#c1932f 60%,#9a7220);box-shadow:0 4px 10px rgba(0,0,0,.5);touch-action:none;cursor:grab;z-index:3}
+.zs::after{content:"";position:absolute;left:8px;top:48px;width:24px;height:46px;border-radius:12px;background:linear-gradient(135deg,#f6e2a0,#c1932f 60%,#9a7220);box-shadow:0 4px 8px rgba(0,0,0,.45);-webkit-mask:radial-gradient(circle at 50% 70%,transparent 5px,#000 6px);mask:radial-gradient(circle at 50% 70%,transparent 5px,#000 6px)}
+.ztxt{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:#fff;font:700 18px system-ui,sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
+.zskip{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:8px 18px;font:600 14px system-ui,sans-serif;z-index:4;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.zip{display:none}}
 .mini{margin:6px 16px;font-size:14px}
 .bar{height:8px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
 .ym{display:block;width:calc(100% - 32px);margin:8px 16px;padding:12px 14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:inherit;cursor:pointer}
@@ -104,7 +113,7 @@ const eo=t=>t.ov&&t.ov.wk===WK()?t.ov.owner:t.owner;
 const inWeek=t=>!t.once||t.wk===WK();
 const tasksOn=d=>{const w=WK(d),wd=wdOf(d),s=ds(d);return tasks.filter(t=>t.once?ds(addDays(monOf(t.wk),t.day))===s:(((t.mvd&&t.mvd.wk===w)?t.mvd.day:t.day)===wd&&(!t.cr||s>=t.cr)))};
 const ADMIN='shkodran.a06@gmail.com';
-let user=null,prof=null,tasks=[],inbox=[],sched={},tab='sot',selDay=td(),mode='login',msg='',unsubs=[],members=[],results={},resOff=0,resLabel='',cfg={max:4},loaded=false,subbed=false,unProf=null;
+let user=null,prof=null,tasks=[],inbox=[],sched={},tab='sot',selDay=td(),mode='login',msg='',unsubs=[],unzipped=false,members=[],results={},resOff=0,resLabel='',cfg={max:4},loaded=false,subbed=false,unProf=null;
 const isAdmin=()=>!!(user&&user.email&&user.email.toLowerCase()===ADMIN);
 const isOK=()=>isAdmin()||!!(prof&&prof.status==='approved');
 let calMode='week',cy=new Date().getFullYear(),cm=new Date().getMonth(),sel=ds(new Date());
@@ -216,13 +225,33 @@ function adminBody(){
  <h2>Të pranuarit</h2>${act.map(m=>row(m,(m.email||'').toLowerCase()===ADMIN?'<span class="meta">Admin (ti)</span>':`<button class="ghost" data-act="revoke" data-id="${m.id}">Hiq qasjen</button>`)).join('')||'<div class="empty">Askush ende.</div>'}
  ${rej.length?`<h2>Të refuzuarit (${rej.length})</h2>${rej.map(m=>row(m,`<button class="ghost" data-act="appr" data-id="${m.id}">Prano përsëri</button>`)).join('')}`:''}`;
 }
+const ZIP=`<div id="zip" class="zip" role="dialog" aria-label="Tërhiq zinxhirin për të hyrë"><div class="zh zl"></div><div class="zh zr"></div>
+<svg class="zt" viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none"><path class="zp" stroke="#0b1530" stroke-width="11" vector-effect="non-scaling-stroke"/><path class="zp" stroke="#0b1530" stroke-width="11" vector-effect="non-scaling-stroke"/><path class="zp" stroke="#0b1530" stroke-width="11" vector-effect="non-scaling-stroke"/>
+<path class="zp" stroke="#e7c766" stroke-width="6" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/><path class="zp" stroke="#e7c766" stroke-width="6" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/><path class="zp" stroke="#e7c766" stroke-width="6" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/></g></svg>
+<div class="ztxt">Tërhiq zinxhirin poshtë</div><button class="zs" aria-label="Hap zinxhirin"></button><button class="zskip" type="button">Kalo</button></div>`;
+function zipper(){
+ const z=document.getElementById('zip');if(!z)return;
+ const L=z.querySelector('.zl'),Rr=z.querySelector('.zr'),sl=z.querySelector('.zs'),ps=z.querySelectorAll('.zp');let p=0,drag=false;
+ const set=v=>{p=Math.max(0,Math.min(1,v));const w=46*Math.min(1,p*2.2),y=8+p*80;
+  L.style.clipPath=`polygon(0 0,${50-w}% 0,50.2% ${y}%,50.2% 100%,0 100%)`;Rr.style.clipPath=`polygon(${50+w}% 0,100% 0,100% 100%,49.8% 100%,49.8% ${y}%)`;
+  sl.style.top=y+'%';z.querySelector('.ztxt').style.opacity=Math.max(0,1-p*3);
+  [`M${50-w} 0L50 ${y}`,`M${50+w} 0L50 ${y}`,`M50 ${y}L50 100`,`M${50-w} 0L50 ${y}`,`M${50+w} 0L50 ${y}`,`M50 ${y}L50 100`].forEach((d,i)=>ps[i].setAttribute('d',d))};
+ const finish=()=>{if(z.classList.contains('fin'))return;z.classList.add('fin');L.classList.add('out');Rr.classList.add('out');setTimeout(()=>{unzipped=true;z.remove()},600)};
+ const back=()=>{const t0=performance.now(),p0=p,f=t=>{const k=Math.min(1,(t-t0)/250);set(p0*(1-k));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+ sl.onpointerdown=e=>{drag=true;sl.setPointerCapture(e.pointerId);e.preventDefault()};
+ sl.onpointermove=e=>{if(!drag)return;const r=z.getBoundingClientRect();set(((e.clientY-r.top)/r.height*100-8)/80)};
+ sl.onpointerup=sl.onpointercancel=()=>{if(!drag)return;drag=false;if(p>0.7)finish();else back()};
+ z.querySelector('.zskip').onclick=finish;
+ sl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();finish()}};
+ set(0);
+}
 function render(){
  const a=$('app'),nv=$('nav');
  if(!user){nv.hidden=true;a.innerHTML=`<header><h1>Detyrat</h1><div class="sub">Vetëm për menaxherët</div></header>${CHARS}
  <div class="box"><div class="grid"><label for="em">Email</label><input id="em" type="email" autocomplete="username" autocapitalize="none">
  <label for="pw">Fjalëkalimi</label><input id="pw" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}">
  <button class="btn" data-act="${mode==='login'?'login':'signup'}">${mode==='login'?'Hyr':'Krijo llogari'}</button>
- <button class="lnk" data-act="mode">${mode==='login'?'Llogari e re?':'Kam llogari, hyr'}</button></div></div>${msg?`<p class="err">${esc(msg)}</p>`:''}`;return}
+ <button class="lnk" data-act="mode">${mode==='login'?'Llogari e re?':'Kam llogari, hyr'}</button></div></div>${msg?`<p class="err">${esc(msg)}</p>`:''}${unzipped?'':ZIP}`;if(!unzipped)zipper();return}
  if(!loaded){nv.hidden=true;a.innerHTML='<p class="empty">Po ngarkohet…</p>';return}
  if(!prof){nv.hidden=true;a.innerHTML=`<header><h1>Profili</h1><div class="sub">Plotëso një herë</div></header>
  <div class="box"><div class="grid"><label for="pn">Emri yt</label><input id="pn" placeholder="p.sh. Shkodran"><label for="pr">Roli</label>
@@ -289,7 +318,7 @@ $('app').onclick=e=>{
   if(act==='mode'){mode=mode==='login'?'signup':'login';render()}
   else if(act==='login'){await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}
   else if(act==='signup'){await createUserWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}
-  else if(act==='logout'){await signOut(auth)}
+  else if(act==='logout'){unzipped=false;await signOut(auth)}
   else if(act==='saveprof'){const n=$('pn').value.trim();if(!n)return;await setDoc(doc(db,'users',user.uid),{name:n,role:$('pr').value,email:user.email,status:isAdmin()?'approved':'pending'})}
   else if(act==='day'){selDay=+b.dataset.d;render()}
   else if(act==='cm'){calMode=b.dataset.m;render()}
