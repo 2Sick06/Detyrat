@@ -6,3 +6,17 @@ messaging.onBackgroundMessage(p=>{
   self.registration.showNotification(d.title||'Detyrat',{body:d.body||'',icon:'icon.png'});
 });
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow('./'))});
+
+// Offline: network first, fall back to the saved copy (app files and Firebase scripts)
+const CACHE='detyrat-v1';
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{
+  const r=e.request,u=new URL(r.url);
+  if(r.method!=='GET'||!(u.origin===location.origin||u.hostname==='www.gstatic.com'))return;
+  e.respondWith((async()=>{
+    const c=await caches.open(CACHE);
+    try{const res=await fetch(r);if(res&&res.ok)c.put(r,res.clone());return res}
+    catch(err){const m=await c.match(r,{ignoreSearch:true});if(m)return m;throw err}
+  })());
+});
