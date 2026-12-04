@@ -77,7 +77,7 @@ audio{width:100%;margin-top:8px}
 .mini{margin:6px 16px;font-size:14px}
 .bar{height:8px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
 .ym{display:block;width:calc(100% - 32px);margin:8px 16px;padding:12px 14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:inherit;cursor:pointer}
-.sdp{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.sdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0}.sdf{display:flex;gap:6px}.sd{width:72px;padding:8px;border:1px solid var(--line);border-radius:8px;font:15px system-ui,sans-serif;background:var(--bg);color:var(--ink)}.sdc{width:20px;height:20px;vertical-align:middle}
+.sdp{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.sdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0}.sdf{display:flex;gap:6px}.sd{width:62px;padding:8px;border:1px solid var(--line);border-radius:8px;font:15px system-ui,sans-serif;background:var(--bg);color:var(--ink)}.dep{display:inline-block;width:34px;font-weight:700}.sdc{width:20px;height:20px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -140,14 +140,17 @@ function status(t){
 const rmb=(c,t,f,l)=>c?`<button class="ghost" data-act="rmatt" data-c="${c}" data-id="${t.id}" data-f="${f}">${l}</button>`:'';
 const extras=(t,c)=>`${t.nt?`<div class="nt">${esc(t.nt)}</div>${rmb(c,t,'nt','Hiq shënimin')}`:''}${t.lk?`${/^https?:\/\//.test(t.lk)?`<div class="meta"><a href="${esc(t.lk)}" target="_blank" rel="noopener">Hap linkun</a></div>`:''}${rmb(c,t,'lk','Hiq linkun')}`:''}${t.ph?`<img class="ph" src="${t.ph}" alt="Foto">${rmb(c,t,'ph','Hiq foton')}`:''}${t.vc?`<audio controls src="${t.vc}"></audio>${rmb(c,t,'vc','Hiq zërin')}`:''}`;
 const openSub=new Set();
-const SUB={gr:[['sp','Special return'],['rd','Reduce return']],su:[['fc','Folding Chickenbox'],['hg','Hanging'],['ta','Tempe + Acc']]};
+const SUB={gr:[['gn','General return'],['rd','Reduce return'],['sp','Special return']],su:[['fc','Folding Chickenbox'],['hg','Hanging'],['ta','Tempe + Acc']]};
+const DEP=[['sra','Sra'],['cro','Cro']];
 function subPanel(t){
  const L=SUB[t.kind];if(!L)return'';const w=hk(WK()),dt=(t.det&&t.det[w])||{};
- const num=(k,f,pl)=>`<input class="sd" type="number" inputmode="numeric" min="0" placeholder="${pl}" data-id="${t.id}" data-k="${k}" data-f="${f}" value="${esc((dt[k]||{})[f]??'')}">`;
- if(t.kind==='su')return`<div class="sdp">${L.map(([k,l])=>`<div class="sdr"><b>${l}</b>${num(k,'q','Sasia')}</div>`).join('')}</div>`;
+ const g=(k,dp,f)=>{const v=((dt[k]||{})[dp]||{})[f];return v===undefined?'':v};
+ const inp=(k,dp,f,pl)=>`<input class="sd" type="number" inputmode="numeric" min="0" placeholder="${pl}" data-id="${t.id}" data-k="${k}.${dp}" data-f="${f}" value="${esc(g(k,dp,f))}">`;
+ if(t.kind==='su')return`<div class="sdp">${L.map(([k,l])=>`<div class="sdr"><b>${l}</b>${DEP.map(([dp,dl])=>`<div class="sdf"><span class="dep">${dl}</span>${inp(k,dp,'q','Sasia')}</div>`).join('')}</div>`).join('')}</div>`;
  const op=openSub.has(t.id);
- return`<button class="ghost" style="margin:8px 0 0" data-act="subtg" data-id="${t.id}">${op?'▾ Mbyll opsionet':'▸ Hap opsionet'}</button>`+(op?`<div class="sdp">${L.map(([k,l])=>{const d=dt[k]||{};
-  return`<div class="sdr"><label><input type="checkbox" class="sdc" data-id="${t.id}" data-k="${k}" ${d.d?'checked':''}> <b>${l}</b></label>${num(k,'b','Box')}${d.d?`<div class="meta">${esc(d.d.by)} · ${esc(d.d.at)}</div>`:''}</div>`}).join('')}</div>`:'')}
+ const row=(k,dp,dl)=>{const n=g(k,dp,'n'),d=g(k,dp,'d'),auto=(n!==''&&d!=='')?String(Math.max(0,n-d)):'Mbetur';
+  return`<div class="sdf"><span class="dep">${dl}</span>${inp(k,dp,'n','Duhen')}${inp(k,dp,'d','Kryer')}<input class="sd" type="number" inputmode="numeric" min="0" placeholder="${auto}" data-id="${t.id}" data-k="${k}.${dp}" data-f="m" value="${esc(g(k,dp,'m'))}"></div>`};
+ return`<button class="ghost" style="margin:8px 0 0" data-act="subtg" data-id="${t.id}">${op?'▾ Mbyll opsionet':'▸ Hap opsionet'}</button>`+(op?`<div class="sdp"><div class="meta">Duhen = units për t'u paketuar · Kryer = sa kemi kryer · Mbetur = sa kanë mbetur (llogaritet vetë, ose shkruaje)</div>${L.map(([k,l])=>`<div class="sdr" style="display:block"><b>${l}</b>${DEP.map(([dp,dl])=>row(k,dp,dl)).join('')}</div>`).join('')}</div>`:'')}
 function card(t){
  const[c,l]=status(t),o=eo(t),moved=t.mvd&&t.mvd.wk===WK(),inf=infoW(t,WK());
  const mv=t.mv&&!isDone(t)?`<select data-mv="${t.id}" aria-label="Zhvendos ditën"><option value="">Zhvendos në…</option>${D.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>`:'';
