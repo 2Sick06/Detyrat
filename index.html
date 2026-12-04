@@ -139,14 +139,15 @@ function status(t){
 }
 const rmb=(c,t,f,l)=>c?`<button class="ghost" data-act="rmatt" data-c="${c}" data-id="${t.id}" data-f="${f}">${l}</button>`:'';
 const extras=(t,c)=>`${t.nt?`<div class="nt">${esc(t.nt)}</div>${rmb(c,t,'nt','Hiq shënimin')}`:''}${t.lk?`${/^https?:\/\//.test(t.lk)?`<div class="meta"><a href="${esc(t.lk)}" target="_blank" rel="noopener">Hap linkun</a></div>`:''}${rmb(c,t,'lk','Hiq linkun')}`:''}${t.ph?`<img class="ph" src="${t.ph}" alt="Foto">${rmb(c,t,'ph','Hiq foton')}`:''}${t.vc?`<audio controls src="${t.vc}"></audio>${rmb(c,t,'vc','Hiq zërin')}`:''}`;
+const openSub=new Set();
 const SUB={gr:[['sp','Special return'],['rd','Reduce return']],su:[['fc','Folding Chickenbox'],['hg','Hanging'],['ta','Tempe + Acc']]};
 function subPanel(t){
  const L=SUB[t.kind];if(!L)return'';const w=hk(WK()),dt=(t.det&&t.det[w])||{};
  const num=(k,f,pl)=>`<input class="sd" type="number" inputmode="numeric" min="0" placeholder="${pl}" data-id="${t.id}" data-k="${k}" data-f="${f}" value="${esc((dt[k]||{})[f]??'')}">`;
- return`<div class="sdp">${L.map(([k,l])=>{const d=dt[k]||{};
-  return t.kind==='gr'
-   ?`<div class="sdr"><label><input type="checkbox" class="sdc" data-id="${t.id}" data-k="${k}" ${d.d?'checked':''}> <b>${l}</b></label>${num(k,'b','Box')}${d.d?`<div class="meta">${esc(d.d.by)} · ${esc(d.d.at)}</div>`:''}</div>`
-   :`<div class="sdr"><b>${l}</b><div class="sdf">${num(k,'q','Sasia')}${num(k,'b','Box')}</div></div>`}).join('')}</div>`}
+ if(t.kind==='su')return`<div class="sdp">${L.map(([k,l])=>`<div class="sdr"><b>${l}</b>${num(k,'q','Sasia')}</div>`).join('')}</div>`;
+ const op=openSub.has(t.id);
+ return`<button class="ghost" style="margin:8px 0 0" data-act="subtg" data-id="${t.id}">${op?'▾ Mbyll opsionet':'▸ Hap opsionet'}</button>`+(op?`<div class="sdp">${L.map(([k,l])=>{const d=dt[k]||{};
+  return`<div class="sdr"><label><input type="checkbox" class="sdc" data-id="${t.id}" data-k="${k}" ${d.d?'checked':''}> <b>${l}</b></label>${num(k,'b','Box')}${d.d?`<div class="meta">${esc(d.d.by)} · ${esc(d.d.at)}</div>`:''}</div>`}).join('')}</div>`:'')}
 function card(t){
  const[c,l]=status(t),o=eo(t),moved=t.mvd&&t.mvd.wk===WK(),inf=infoW(t,WK());
  const mv=t.mv&&!isDone(t)?`<select data-mv="${t.id}" aria-label="Zhvendos ditën"><option value="">Zhvendos në…</option>${D.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>`:'';
@@ -338,7 +339,7 @@ const seedList=()=>[
  S('Përgatitja e delivery-t',3,'Third','12:00',1),S('Pranimi i delivery-t',3,'Key Holder','22:20',1),
  S('Dërgo email për coin order',4,'Third','12:00'),
  ...[2,5].flatMap(d=>[S('Fotot e dyqanit',d,'Third','17:00'),S('Check i dyqanit',d,'Deputy','17:00')]),
- ...[2,3,5,6].flatMap(d=>[S('General Return',d,'Key Holder',d===6?'14:00':'19:00',0,'gr'),S('Setup',d,'Key Holder',d===6?'14:00':'19:00',0,'su')])];
+ ...[2,3,5,6].flatMap(d=>[S('General',d,'Key Holder',d===6?'14:00':'19:00',0,'gr'),S('Setup',d,'Key Holder',d===6?'14:00':'19:00',0,'su')])];
 async function syncRoutines(){
  const want=seedList(),key=t=>t.title+'|'+t.day,have=tasks.filter(t=>!t.once),used=new Set(),bt=writeBatch(db);let add=0,upd=0,del=0;
  for(const w of want){const ex=have.find(t=>key(t)===key(w)&&!used.has(t.id));
@@ -388,6 +389,7 @@ $('app').onclick=e=>{
    if(!t||!days.length){msg='Shkruaj titullin dhe zgjidh të paktën një ditë.';render();return}
    days.forEach(d=>W(addDoc(collection(db,'tasks'),S(t,d,'Të gjithë',h))));render()}
   else if(act==='csend'){sendChat()}
+  else if(act==='subtg'){openSub.has(id)?openSub.delete(id):openSub.add(id);render()}
   else if(act==='sync'){if(!isAdmin()||!confirm('Të përditësohen detyrat javore sipas listës së re?'))return;await syncRoutines()}
   else if(act==='seed'){const bt=writeBatch(db);seedList().forEach(t=>bt.set(doc(collection(db,'tasks')),t));await bt.commit()}
   else if(act==='done'){const t=tasks.find(x=>x.id===id),w=WK(),k='hist.'+hk(w);
