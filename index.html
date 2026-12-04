@@ -37,7 +37,7 @@ textarea{width:100%;resize:vertical}
 h2{font-size:15px;margin:18px 16px 4px;font-weight:800}.empty{margin:14px 16px;color:var(--mute);font-size:14px}
 .err{color:var(--bad);font-size:14px;margin:8px 16px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);max-width:560px;margin-inline:auto}
-nav button{flex:1;padding:14px 2px;background:none;border:0;color:var(--mute);font:600 13px system-ui,sans-serif;cursor:pointer}
+nav button{flex:1;padding:7px 0 8px;background:none;border:0;color:var(--mute);font:600 11px/1.25 system-ui,sans-serif;cursor:pointer}nav button span{display:block;font-size:18px}
 nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
 .days{display:flex;gap:6px;overflow-x:auto;padding:4px 16px}
 .day{flex:none;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
@@ -68,6 +68,12 @@ audio{width:100%;margin-top:8px}
 .ztxt{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:#fff;font:700 18px system-ui,sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
 .zskip{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:8px 18px;font:600 14px system-ui,sans-serif;z-index:4;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.zip{display:none}}
+.off{background:var(--wait);color:#000;padding:6px 12px;font-size:13px;text-align:center;position:sticky;top:0;z-index:5}
+.ho{border-top:1px solid var(--line);padding:8px 0}.ho.new{background:var(--waitbg);border-radius:8px;padding:8px;margin-top:6px}
+.chat{padding:8px 12px;display:flex;flex-direction:column;gap:6px}.cb{max-width:82%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;align-self:flex-start;word-break:break-word}
+.cb.me{align-self:flex-end;background:var(--ac);color:var(--bg);border-color:var(--ac)}.cb.me .meta{color:inherit;opacity:.8}
+.cin{position:fixed;left:0;right:0;bottom:calc(54px + env(safe-area-inset-bottom,0px));max-width:560px;margin-inline:auto;display:flex;gap:8px;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line);z-index:5}.cin #cm{flex:1;min-width:0}
+.dot{color:var(--bad)}.rtr{border-top:1px solid var(--line);padding:8px 0;display:grid;gap:6px}.rtr input[data-f=title]{width:100%}
 .mini{margin:6px 16px;font-size:14px}
 .bar{height:8px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
 .ym{display:block;width:calc(100% - 32px);margin:8px 16px;padding:12px 14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:inherit;cursor:pointer}
@@ -76,20 +82,21 @@ audio{width:100%;margin-top:8px}
 <body>
 <div id="app"></div>
 <nav id="nav" hidden>
-  <button data-act="tab" data-t="sot">Sot</button>
-  <button data-act="tab" data-t="inbox">Të reja</button>
-  <button data-act="tab" data-t="java">Kalendari</button>
-  <button data-act="tab" data-t="res">Rezultatet</button>
-  <button data-act="tab" data-t="admin" id="navAdmin" hidden>Admin</button>
+  <button data-act="tab" data-t="sot"><span>🏠</span>Sot</button>
+  <button data-act="tab" data-t="inbox"><span>📥</span>Të reja</button>
+  <button data-act="tab" data-t="java"><span>📅</span>Kalendari</button>
+  <button data-act="tab" data-t="res"><span>📊</span>Rezultatet</button>
+  <button data-act="tab" data-t="chat" id="navChat"><span>💬</span>Chat</button>
+  <button data-act="tab" data-t="admin" id="navAdmin" hidden><span>⚙️</span>Admin</button>
 </nav>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,collection,doc,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,writeBatch,deleteField}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,collection,doc,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,writeBatch,deleteField,query,orderBy,limit,initializeFirestore,persistentLocalCache,persistentMultipleTabManager}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import{getMessaging,getToken,isSupported}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 const VAPID='BEmkRksrI9urjMG4UDcBVPdrmnNVaatQWIicoUJBJSUVtfHhex0EtPU81Arxak7zPXjLr-oGSX5CZNqQtSCi9gM';
 const app=initializeApp({apiKey:"AIzaSyDXwVN9dElPkr46qRqEYcPp3204hDL0mNw",authDomain:"mng-a-zh.firebaseapp.com",projectId:"mng-a-zh",storageBucket:"mng-a-zh.firebasestorage.app",messagingSenderId:"274697269065",appId:"1:274697269065:web:0283d54f0a4f8bcb837498"});
-const auth=getAuth(app),db=getFirestore(app);
+const auth=getAuth(app);let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
 const D=['E hënë','E martë','E mërkurë','E enjte','E premte','E shtunë','E diel'];
 const R=['Store Manager','Deputy','Third','Key Holder'];
 const $=id=>document.getElementById(id);
@@ -113,7 +120,8 @@ const eo=t=>t.ov&&t.ov.wk===WK()?t.ov.owner:t.owner;
 const inWeek=t=>!t.once||t.wk===WK();
 const tasksOn=d=>{const w=WK(d),wd=wdOf(d),s=ds(d);return tasks.filter(t=>t.once?ds(addDays(monOf(t.wk),t.day))===s:(((t.mvd&&t.mvd.wk===w)?t.mvd.day:t.day)===wd&&(!t.cr||s>=t.cr)))};
 const ADMIN='shkodran.a06@gmail.com';
-let user=null,prof=null,tasks=[],inbox=[],sched={},tab='sot',selDay=td(),mode='login',msg='',unsubs=[],unzipped=false,members=[],results={},resOff=0,resLabel='',cfg={max:4},loaded=false,subbed=false,unProf=null;
+let user=null,prof=null,tasks=[],inbox=[],sched={},tab='sot',selDay=td(),mode='login',msg='',unsubs=[],unzipped=false,chat=[],handover=[],showAdd=false,tdraft={t:'',d:'',h:'17:00',o:'Të gjithë',n:''},hdraft='',cdraft='',online=navigator.onLine,members=[],results={},resOff=0,resLabel='',cfg={max:4},loaded=false,subbed=false,unProf=null;
+let chatSeen=(()=>{try{return localStorage.getItem('chatSeen')||''}catch(e){return ''}})();if(!chatSeen){chatSeen=new Date().toISOString();try{localStorage.setItem('chatSeen',chatSeen)}catch(e){}}
 const isAdmin=()=>!!(user&&user.email&&user.email.toLowerCase()===ADMIN);
 const isOK=()=>isAdmin()||!!(prof&&prof.status==='approved');
 let calMode='week',cy=new Date().getFullYear(),cm=new Date().getMonth(),sel=ds(new Date());
@@ -217,10 +225,29 @@ function resBody(){
  <div class="st"><span>Remaining</span><b id="bR"></b><span>% Budgeted</span><b id="bP1"></b><span>% Used</span><b id="bP2"></b><span>% Remaining</span><b id="bP3"></b></div></div>
  <button class="btn" data-act="rcopy">Kopjo për Weekly results</button></div>`;
 }
+const W=p=>{p.catch(e=>{msg='Gabim: '+(e.code||e.message);render()});return p};
+const tmf=at=>{const d=new Date(at),t=d.toLocaleTimeString('sq-AL',{hour:'2-digit',minute:'2-digit'});return ds(d)===ds(new Date())?t:d.toLocaleDateString('sq-AL',{day:'numeric',month:'short'})+' '+t};
+function handoverBox(){
+ const rec=handover.filter(h=>Date.now()-Date.parse(h.at)<3*864e5),me=user.uid;
+ return`<div class="box"><b>Dorëzimi i turnit</b>${rec.length?rec.map(h=>{const ack=h.ack||{},mine=!!ack[me],own=h.uid===me,names=Object.values(ack);
+  return`<div class="ho ${!mine&&!own?'new':''}"><div class="meta">${esc(h.by)} · ${esc(h.role||'')} · ${esc(tmf(h.at))}</div><div class="nt">${esc(h.text)}</div><div class="meta">${names.length?'Pranuar nga: '+esc(names.join(', ')):'Ende pa u pranuar'}</div>${!mine&&!own?`<button class="ghost" data-act="hack" data-id="${h.id}">E pranova ✓</button>`:''}${own||isAdmin()?`<button class="ghost" data-act="hdel" data-id="${h.id}">Fshij</button>`:''}</div>`}).join(''):'<div class="meta" style="margin:6px 0">Asnjë shënim.</div>'}
+ <div class="grid" style="margin-top:8px"><textarea id="hn" rows="2" placeholder="Shënim për menaxherin tjetër (p.sh. sot mbeti ...)">${esc(hdraft)}</textarea><button class="btn" data-act="hadd">Shto shënim</button></div></div>`}
+function addTaskBox(){
+ if(!showAdd)return`<div style="margin:6px 16px"><button class="btn" data-act="showadd">+ Shto detyrë</button></div>`;
+ return`<div class="box"><b>Detyrë e re</b><div class="grid" style="margin-top:8px"><input id="ta_t" placeholder="Titulli" value="${esc(tdraft.t)}"><div class="row"><input id="ta_d" type="date" value="${esc(tdraft.d||ds(new Date()))}"><input id="ta_h" type="time" value="${esc(tdraft.h)}"><select id="ta_o">${['Të gjithë',...R].map(r=>`<option ${r===tdraft.o?'selected':''}>${r}</option>`).join('')}</select></div><textarea id="ta_n" rows="2" placeholder="Shënim (opsionale)">${esc(tdraft.n)}</textarea><div class="row"><button class="btn" data-act="taskadd">Shto</button><button class="ghost" style="margin:0" data-act="showadd">Mbyll</button></div></div></div>`}
+function routineBox(){
+ const rt=tasks.filter(t=>!t.once).sort((a,b)=>a.day-b.day||String(a.dl).localeCompare(String(b.dl)));
+ return`<div class="box"><b>Detyrat javore</b><div class="meta" style="margin:4px 0 8px">Ndrysho titullin, ditën ose orën. Ruhet vetë.</div>
+ ${rt.map(t=>`<div class="rtr"><input class="rt" data-id="${t.id}" data-f="title" value="${esc(t.title)}" aria-label="Titulli"><div class="row"><select class="rt" data-id="${t.id}" data-f="day">${D.map((d,i)=>`<option value="${i}" ${i===t.day?'selected':''}>${d}</option>`).join('')}</select><input class="rt" type="time" data-id="${t.id}" data-f="dl" value="${esc(t.dl)}"><button class="ghost" style="margin:0" data-act="rtdel" data-id="${t.id}">Fshij</button></div></div>`).join('')||'<div class="meta">Nuk ka detyra javore.</div>'}
+ <h2 style="margin:12px 0 4px">Shto detyrë javore</h2><div class="grid"><input id="rn_t" placeholder="Titulli"><div class="row"><input id="rn_h" type="time" value="12:00">${D.map((d,i)=>`<label class="meta"><input type="checkbox" class="rn_d" value="${i}"> ${d.replace('E ','')}</label>`).join('')}</div><button class="btn" data-act="rtadd">Shto</button></div></div>`}
+const chatHTML=()=>chat.length?chat.map(m=>`<div class="cb ${m.uid===user.uid?'me':''}"><div class="meta">${esc(m.by)}${m.uid!==user.uid&&m.role?' · '+esc(m.role):''} · ${esc(tmf(m.at))}</div>${m.text?`<div>${esc(m.text)}</div>`:''}${m.ph?`<img class="ph" src="${m.ph}" alt="Foto">`:''}</div>`).join(''):'<div class="empty">Asnjë mesazh ende. Shkruaj të parin.</div>';
+const chatBody=()=>`<div id="chatList" class="chat">${chatHTML()}</div><div class="cin"><input id="cm" placeholder="Shkruaj një mesazh…" value="${esc(cdraft)}" autocomplete="off"><label class="ghost" style="margin:0;cursor:pointer;display:flex;align-items:center">📷<input id="cp" type="file" accept="image/*" hidden></label><button class="btn" data-act="csend">Dërgo</button></div><div style="height:80px"></div>`;
+function updateChat(){const l=$('chatList');if(!l)return;const near=window.innerHeight+window.scrollY>=document.body.scrollHeight-160;l.innerHTML=chatHTML();chatSeen=new Date().toISOString();try{localStorage.setItem('chatSeen',chatSeen)}catch(e){}if(near)window.scrollTo(0,document.body.scrollHeight)}
+function sendChat(){const i=$('cm');if(!i)return;const text=(i.value||'').trim();if(!text)return;W(addDoc(collection(db,'chat'),{text,by:prof.name,role:prof.role,uid:user.uid,at:new Date().toISOString()}));i.value='';cdraft='';i.focus()}
 function adminBody(){
  const pend=members.filter(m=>m.status==='pending'),act=members.filter(m=>m.status==='approved'||(m.email||'').toLowerCase()===ADMIN),rej=members.filter(m=>m.status==='rejected');
  const row=(m,b)=>`<div class="box"><strong>${esc(m.name)}</strong> <span class="pill">${esc(m.role)}</span><div class="meta">${esc(m.email)}</div><div>${b}</div></div>`;
- return`<div class="box"><b>Detyrat javore standarde</b><div class="meta" style="margin:6px 0">Përditëson afatet dhe shton detyrat e reja sipas listës.</div><button class="btn" data-act="sync">Rifresko detyrat javore</button></div><div class="box"><b>Numri maksimal i përdoruesve</b><div class="row" style="margin-top:8px"><input id="mx" type="number" min="1" max="20" style="width:80px" value="${cfg.max}"><span class="meta">Aktivë: ${act.length} nga ${cfg.max}</span></div></div>
+ return`${routineBox()}<div class="box"><b>Numri maksimal i përdoruesve</b><div class="row" style="margin-top:8px"><input id="mx" type="number" min="1" max="20" style="width:80px" value="${cfg.max}"><span class="meta">Aktivë: ${act.length} nga ${cfg.max}</span></div></div>
  <h2>Kërkesa në pritje (${pend.length})</h2>${pend.length?pend.map(m=>row(m,`<button class="btn" data-act="appr" data-id="${m.id}">Prano</button> <button class="ghost" data-act="rej" data-id="${m.id}">Refuzo</button>`)).join(''):'<div class="empty">Nuk ka kërkesa.</div>'}
  <h2>Të pranuarit</h2>${act.map(m=>row(m,(m.email||'').toLowerCase()===ADMIN?'<span class="meta">Admin (ti)</span>':`<button class="ghost" data-act="revoke" data-id="${m.id}">Hiq qasjen</button>`)).join('')||'<div class="empty">Askush ende.</div>'}
  ${rej.length?`<h2>Të refuzuarit (${rej.length})</h2>${rej.map(m=>row(m,`<button class="ghost" data-act="appr" data-id="${m.id}">Prano përsëri</button>`)).join('')}`:''}`;
@@ -257,10 +284,10 @@ function render(){
  <div class="box"><div class="grid"><label for="pn">Emri yt</label><input id="pn" placeholder="p.sh. Shkodran"><label for="pr">Roli</label>
  <select id="pr">${R.map(r=>`<option>${r}</option>`).join('')}</select><button class="btn" data-act="saveprof">Ruaj</button></div></div>${msg?`<p class="err">${esc(msg)}</p>`:''}`;return}
  if(!isOK()){const rj=prof.status==='rejected';nv.hidden=true;a.innerHTML=`<header><h1>${rj?'Qasja nuk u miratua':'Kërkesa u dërgua'}</h1><div class="sub">${rj?'Administratori nuk e miratoi këtë llogari.':'Po pret miratimin nga administratori. Faqja hapet vetë kur të pranohesh.'}</div></header>${CHARS}<div class="box"><div class="meta">${esc(prof.name)} · ${esc(prof.role)}</div><button class="lnk" data-act="logout">Dil</button></div>`;return}
- nv.hidden=false;const na=$('navAdmin');na.hidden=!isAdmin();const pc=members.filter(m=>m.status==='pending').length;na.textContent='Admin'+(pc?' ('+pc+')':'');
+ nv.hidden=false;const na=$('navAdmin');na.hidden=!isAdmin();const pc=members.filter(m=>m.status==='pending').length;na.innerHTML='<span>⚙️</span>Admin'+(pc?' ('+pc+')':'');const un=chat.filter(m=>m.uid!==user.uid&&m.at>chatSeen).length;$('navChat').innerHTML='<span>💬</span>Chat'+(un&&tab!=='chat'?' <b class="dot">●</b>':'');
  if(tab==='admin'&&!isAdmin())tab='sot';
  nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- const head=`<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':tab==='res'?'Rezultatet':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})}</div>
+ const head=`${online?'':'<div class="off">Pa internet · ndryshimet ruhen dhe dërgohen kur kthehet interneti</div>'}<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':tab==='res'?'Rezultatet':tab==='chat'?'Chat':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})}</div>
  <div class="me">${esc(prof.name)} · ${esc(prof.role)} <button class="lnk" data-act="logout">Dil</button>${pushOn()?'<span class="pill ok">🔔 Njoftimet aktive</span>':'<button class="ghost" style="margin:0" data-act="push">Aktivizo njoftimet</button>'}</div></header>`;
  let body='';
  if(tab==='sot'){
@@ -268,11 +295,13 @@ function render(){
   body=`<div class="box bell"><b>Njoftimi i 09:00</b>Të dashur menaxherë, kontrolloni orarin e sotëm dhe shikoni deri në cilën datë është i kryer orari.
   <div class="row" style="margin-top:10px"><label for="wk">Orari i kryer deri më:</label><input id="wk" type="date" value="${esc(sched.until||'')}"></div>
   ${schedInfo()}</div>
+  ${handoverBox()}${addTaskBox()}
   ${tasks.length?'':`<div class="box"><div class="meta" style="margin-bottom:8px">Nuk ka ende detyra.</div><button class="btn" data-act="seed">Shto detyrat javore standarde</button></div>`}
   ${late.length?`<h2>Të vonuara</h2>${late.map(card).join('')}`:''}<h2>Sot</h2>${dayList(td())}`;
- }else if(tab==='inbox')body=inboxBody();else if(tab==='admin'&&isAdmin())body=adminBody();else if(tab==='res')body=resBody();else body=calBody();
+ }else if(tab==='inbox')body=inboxBody();else if(tab==='admin'&&isAdmin())body=adminBody();else if(tab==='res')body=resBody();else if(tab==='chat')body=chatBody();else body=calBody();
  a.innerHTML=head+body+(msg?`<p class="err">${esc(msg)}</p>`:'');
  if(tab==='res')updateTotals();
+ if(tab==='chat'){chatSeen=new Date().toISOString();try{localStorage.setItem('chatSeen',chatSeen)}catch(e){}window.scrollTo(0,document.body.scrollHeight)}
 }
 function schedInfo(){
  if(!sched.until)return'<div class="meta">Zgjidh datën deri kur është i kryer orari.</div>';
@@ -280,7 +309,7 @@ function schedInfo(){
  return`<div class="meta" style="margin-top:8px"><span class="pill ${c}">${n<0?'Orari ka mbaruar':n===0?'Mbaron sot':n+' ditë mbeten'}</span>deri më ${u.toLocaleDateString('sq-AL',{day:'numeric',month:'long',year:'numeric'})}</div><div class="meta">Përditësuar nga ${esc(sched.by||'')} në ${esc(sched.at||'')}</div>`}
 const soft=()=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;render()};
 const run=async f=>{try{msg='';await f()}catch(e){msg='Gabim: '+(e.code||e.message);render()}};
-function shrink(f){return new Promise(r=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.8,u=c.toDataURL('image/jpeg',q);while(u.length>650000&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q)}r(u)};im.src=URL.createObjectURL(f)})}
+function shrink(f,mx=1400,lim=650000){return new Promise(r=>{const im=new Image();im.onload=()=>{const s=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.8,u=c.toDataURL('image/jpeg',q);while(u.length>lim&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q)}r(u)};im.src=URL.createObjectURL(f)})}
 async function toggleRec(){
  if(recording){mr.stop();return}
  const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];
@@ -310,7 +339,8 @@ async function syncRoutines(){
 }
 
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
-$('app').oninput=e=>{if(e.target.classList.contains('rin')||e.target.classList.contains('rw'))updateTotals();if(e.target.id in draft&&e.target.id!=='ph'&&e.target.id!=='vc')draft[e.target.id]=e.target.value};
+$('app').oninput=e=>{if(e.target.classList.contains('rin')||e.target.classList.contains('rw'))updateTotals();if(e.target.id in draft&&e.target.id!=='ph'&&e.target.id!=='vc')draft[e.target.id]=e.target.value;if(e.target.id==='cm')cdraft=e.target.value;if(e.target.id==='hn')hdraft=e.target.value;if((e.target.id||'').startsWith('ta_'))tdraft[e.target.id.slice(3)]=e.target.value};
+$('app').onkeydown=e=>{if(e.target.id==='cm'&&e.key==='Enter'){e.preventDefault();sendChat()}};
 $('app').onclick=e=>{
  if(e.target.classList.contains('ph')){openLb(e.target.src);return}
  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id;
@@ -336,24 +366,36 @@ $('app').onclick=e=>{
    for(const k in OBS)L.push(OBS[k]+': '+$('w_'+k).value);
    L.push('','SRA Budget: '+$('w_sra').value,'CRO Budget: '+$('w_cro').value,'TOTAL STORE: '+$('bT').textContent,'Budgeted Hours: '+$('w_bh').value,'Used up to date: '+$('w_used').value,'Remaining: '+$('bR').textContent,'% Used: '+$('bP2').textContent+'  % Remaining: '+$('bP3').textContent);
    await navigator.clipboard.writeText(L.join('\n'));alert('U kopjua. Ngjite ku të duhet.')}
+  else if(act==='showadd'){showAdd=!showAdd;if(showAdd&&!tdraft.d)tdraft.d=ds(new Date());render()}
+  else if(act==='taskadd'){const t=tdraft.t.trim();if(!t){msg='Shkruaj titullin.';render();return}const dv=tdraft.d||ds(new Date()),dd=pd(dv);
+   W(addDoc(collection(db,'tasks'),{title:t,day:wdOf(dd),dt:dv,owner:tdraft.o||'Të gjithë',src:'Ekip',dl:tdraft.h||'17:00',once:true,wk:WK(dd),done:null,ph:null,vc:null,nt:tdraft.n.trim(),lk:'',mv:false,by:prof.name}));
+   tdraft={t:'',d:'',h:'17:00',o:'Të gjithë',n:''};showAdd=false;render()}
+  else if(act==='hadd'){const t=hdraft.trim();if(!t)return;W(addDoc(collection(db,'handover'),{text:t,by:prof.name,role:prof.role,uid:user.uid,at:new Date().toISOString(),ack:{}}));hdraft='';render()}
+  else if(act==='hack'){W(updateDoc(doc(db,'handover',id),{['ack.'+user.uid]:prof.name}))}
+  else if(act==='hdel'){if(!confirm('Të fshihet shënimi?'))return;W(deleteDoc(doc(db,'handover',id)))}
+  else if(act==='rtdel'){if(!isAdmin()||!confirm('Të fshihet kjo detyrë javore?'))return;W(deleteDoc(doc(db,'tasks',id)))}
+  else if(act==='rtadd'){const t=($('rn_t').value||'').trim(),h=$('rn_h').value||'12:00',days=[...document.querySelectorAll('.rn_d:checked')].map(x=>+x.value);
+   if(!t||!days.length){msg='Shkruaj titullin dhe zgjidh të paktën një ditë.';render();return}
+   days.forEach(d=>W(addDoc(collection(db,'tasks'),S(t,d,'Të gjithë',h))));render()}
+  else if(act==='csend'){sendChat()}
   else if(act==='sync'){if(!isAdmin()||!confirm('Të përditësohen detyrat javore sipas listës së re?'))return;await syncRoutines()}
   else if(act==='seed'){const bt=writeBatch(db);seedList().forEach(t=>bt.set(doc(collection(db,'tasks')),t));await bt.commit()}
   else if(act==='done'){const t=tasks.find(x=>x.id===id),w=WK(),k='hist.'+hk(w);
-   if(isDone(t))await updateDoc(doc(db,'tasks',id),{[k]:deleteField(),done:null});
-   else await updateDoc(doc(db,'tasks',id),t.once?{done:{by:prof.name,at:hm(),wk:w}}:{[k]:{by:prof.name,at:hm()}})}
-  else if(act==='abs'){const t=tasks.find(x=>x.id===id);await updateDoc(doc(db,'tasks',id),{ov:{wk:WK(),owner:'Third',note:'Kaloi nga '+eo(t)+' te Third (mungesë)'}})}
+   if(isDone(t))W(updateDoc(doc(db,'tasks',id),{[k]:deleteField(),done:null}));
+   else W(updateDoc(doc(db,'tasks',id),t.once?{done:{by:prof.name,at:hm(),wk:w}}:{[k]:{by:prof.name,at:hm()}}))}
+  else if(act==='abs'){const t=tasks.find(x=>x.id===id);W(updateDoc(doc(db,'tasks',id),{ov:{wk:WK(),owner:'Third',note:'Kaloi nga '+eo(t)+' te Third (mungesë)'}}))}
   else if(act==='rec'){await toggleRec()}
   else if(act==='add'){const t=draft.nt.trim(),nn=draft.nn.trim(),lk=draft.nl.trim();if(!t&&!nn&&!lk&&!draft.ph&&!draft.vc){msg='Shkruaj diçka ose shto foto/zë.';render();return}
    if((draft.ph||'').length+(draft.vc||'').length>900000){msg='Foto dhe zëri bashkë janë shumë të mëdha. Hiq njërën.';render();return}
-   await addDoc(collection(db,'inbox'),{title:t,nt:nn,lk,src:draft.ns,ph:draft.ph,vc:draft.vc,by:prof.name,at:new Date().toISOString()});
+   W(addDoc(collection(db,'inbox'),{title:t,nt:nn,lk,src:draft.ns,ph:draft.ph,vc:draft.vc,by:prof.name,at:new Date().toISOString()}));
    draft={nt:'',nn:'',nl:'',ns:draft.ns,ph:null,vc:null};render()}
-  else if(act==='del'){if(!confirm('Të fshihet kjo detyrë e re?'))return;await deleteDoc(doc(db,'inbox',id))}
+  else if(act==='del'){if(!confirm('Të fshihet kjo detyrë e re?'))return;W(deleteDoc(doc(db,'inbox',id)))}
   else if(act==='rmdraft'){draft[b.dataset.k]=null;render()}
   else if(act==='rmatt'){if(!confirm('Të hiqet?'))return;const f=b.dataset.f;await updateDoc(doc(db,b.dataset.c,id),{[f]:(f==='ph'||f==='vc')?null:''})}
   else if(act==='deltask'){if(!confirm('Të fshihet kjo detyrë?'))return;await deleteDoc(doc(db,'tasks',id))}
   else if(act==='place'){const n=inbox.find(x=>x.id===id),title=($('n'+id).value||'').trim();if(!title){msg='Shkruaj titullin e detyrës.';render();return}
-   await addDoc(collection(db,'tasks'),{title,day:wdOf(pd($('d'+id).value||ds(new Date()))),dt:$('d'+id).value||ds(new Date()),owner:$('o'+id).value,src:n.src,dl:$('h'+id).value||'17:00',once:true,wk:WK(pd($('d'+id).value||ds(new Date()))),done:null,ph:n.ph||null,vc:n.vc||null,nt:n.nt||'',lk:n.lk||'',mv:false});
-   if(b.dataset.keep)await updateDoc(doc(db,'inbox',id),{title:''});else await deleteDoc(doc(db,'inbox',id))}
+   W(addDoc(collection(db,'tasks'),{title,day:wdOf(pd($('d'+id).value||ds(new Date()))),dt:$('d'+id).value||ds(new Date()),owner:$('o'+id).value,src:n.src,dl:$('h'+id).value||'17:00',once:true,wk:WK(pd($('d'+id).value||ds(new Date()))),done:null,ph:n.ph||null,vc:n.vc||null,nt:n.nt||'',lk:n.lk||'',mv:false}));
+   if(b.dataset.keep)W(updateDoc(doc(db,'inbox',id),{title:''}));else W(deleteDoc(doc(db,'inbox',id)))}
   else if(act==='appr'){const n=members.filter(m=>m.status==='approved'||(m.email||'').toLowerCase()===ADMIN).length;if(n>=cfg.max){msg='Ke arritur kufirin prej '+cfg.max+' përdoruesish. Rrite numrin maksimal ose hiq dikë.';render();return}await updateDoc(doc(db,'users',id),{status:'approved'})}
   else if(act==='rej'){await updateDoc(doc(db,'users',id),{status:'rejected'})}
   else if(act==='revoke'){if(!confirm('Të hiqet qasja?'))return;await updateDoc(doc(db,'users',id),{status:'rejected'})}
@@ -373,6 +415,8 @@ $('app').onchange=e=>{
  const el=e.target;
  if(el.classList.contains('rin'))run(()=>setDoc(doc(db,'results',el.dataset.d),{[el.dataset.f]:el.value===''?null:parseFloat(el.value),by:prof.name,at:hm()},{merge:true}));
  else if(el.classList.contains('rw'))run(()=>setDoc(doc(db,'results',el.dataset.wk),{[el.dataset.f]:el.type==='number'?(el.value===''?null:parseFloat(el.value)):el.value},{merge:true}));
+ else if(el.classList.contains('rt'))run(()=>updateDoc(doc(db,'tasks',el.dataset.id),{[el.dataset.f]:el.dataset.f==='day'?+el.value:el.value}));
+ else if(el.id==='cp'&&el.files[0])run(async()=>{const ph=await shrink(el.files[0],900,300000);W(addDoc(collection(db,'chat'),{text:($('cm')||{}).value||'',ph,by:prof.name,role:prof.role,uid:user.uid,at:new Date().toISOString()}));if($('cm'))$('cm').value='';cdraft=''});
  else if(el.id==='wk')run(()=>setDoc(doc(db,'meta','schedule'),{until:el.value,by:prof.name,at:hm()}));
  else if(el.id==='mx')run(()=>setDoc(doc(db,'config','settings'),{max:Math.max(1,+el.value||1)}));
  else if(el.id==='ns'){draft.ns=el.value}
@@ -381,10 +425,12 @@ $('app').onchange=e=>{
 };
 function sub(){
  unsubs.forEach(f=>f());subbed=true;
- unsubs=[onSnapshot(collection(db,'results'),s=>{results={};s.docs.forEach(d=>{results[d.id]=d.data()});soft()},()=>{}),onSnapshot(collection(db,'config'),s=>{const d=s.docs.find(x=>x.id==='settings');cfg={max:d&&d.data().max||4};soft()},()=>{}),...(isAdmin()?[onSnapshot(collection(db,'users'),s=>{members=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{})]:[]),onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));soft()}),
+ unsubs=[onSnapshot(query(collection(db,'chat'),orderBy('at','desc'),limit(100)),s=>{chat=s.docs.map(d=>({id:d.id,...d.data()})).reverse();if(tab==='chat')updateChat();else soft()},()=>{}),onSnapshot(query(collection(db,'handover'),orderBy('at','desc'),limit(20)),s=>{handover=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{}),onSnapshot(collection(db,'results'),s=>{results={};s.docs.forEach(d=>{results[d.id]=d.data()});soft()},()=>{}),onSnapshot(collection(db,'config'),s=>{const d=s.docs.find(x=>x.id==='settings');cfg={max:d&&d.data().max||4};soft()},()=>{}),...(isAdmin()?[onSnapshot(collection(db,'users'),s=>{members=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{})]:[]),onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));soft()}),
  onSnapshot(collection(db,'inbox'),s=>{inbox=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||'').localeCompare(a.at||''));soft()}),
  onSnapshot(doc(db,'meta','schedule'),s=>{sched=s.exists()?s.data():{};soft()})];
 }
+window.addEventListener('online',()=>{online=true;soft()});window.addEventListener('offline',()=>{online=false;soft()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('firebase-messaging-sw.js').catch(()=>{});
 onAuthStateChanged(auth,u=>{
  user=u;msg='';loaded=false;subbed=false;
  unsubs.forEach(f=>f());unsubs=[];if(unProf){unProf();unProf=null}
