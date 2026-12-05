@@ -417,6 +417,59 @@ function updateTotals(){
  const w=f=>{const e=document.querySelector('.rw[data-f="'+f+'"]');return e?parseFloat(e.value)||0:0},bh=w('bh'),used=w('used');
  set('bT',(w('sra')+w('cro'))?nf(w('sra')+w('cro')):'');set('bR',bh?nf(bh-used):'');set('bP1',bh?'100%':'');set('bP2',bh?Math.round(used/bh*100)+'%':'');set('bP3',bh?Math.round((bh-used)/bh*100)+'%':'');
 }
+function resReport(){
+ const v=id=>{const e=$(id);return e?e.value:''},t=id=>{const e=$(id);return e?e.textContent:''},c=x=>x===''||x==null?'–':esc(x);
+ const rows=[...document.querySelectorAll('tr[data-r]')].map((r,k)=>{const g=f=>r.querySelector('[data-f="'+f+'"]').value;
+  return`<tr><th>${EN[k].slice(0,3)}</th><td>${c(g('sales'))}</td><td>${c(g('units'))}</td><td>${c(g('hours'))}</td><td>${c(r.querySelector('.c1').textContent)}</td><td>${c(r.querySelector('.c2').textContent)}</td><td>${c(r.querySelector('.c3').textContent)}</td></tr>`}).join('');
+ const obs=Object.keys(OBS).map(k=>`<tr><th>${esc(OBS[k])}</th><td>${c(v('w_'+k))}</td></tr>`).join('');
+ const gen=new Date().toLocaleString('sq-AL',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ return`<!DOCTYPE html><html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weekly Results · ${esc(resLabel)}</title>
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f7;color:#1b2540;font:14px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:#fff;border-bottom:1px solid #dfe5f0}
+.bar b{font-size:14px}.bar button{background:#2d4de0;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 15px system-ui,sans-serif}
+.tip{margin:10px auto 0;max-width:820px;padding:0 14px;color:#6b7690;font-size:12.5px}
+.page{max-width:820px;margin:12px auto;background:#fff;border-radius:14px;box-shadow:0 2px 18px rgba(27,37,64,.08);overflow:hidden}
+.hd{background:linear-gradient(135deg,#1f2c6e,#2d4de0);color:#fff;padding:22px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hd h1{margin:0;font-size:24px;letter-spacing:.2px}.hd .w{opacity:.9;margin-top:4px;font-size:13.5px}
+.hd .st{text-align:right;font-size:12px;opacity:.85}.hd .st b{display:block;font-size:20px;opacity:1}
+.in{padding:18px 24px 22px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.kpi div{background:#f3f6ff;border:1px solid #dfe6fb;border-radius:12px;padding:12px;text-align:center}
+.kpi span{display:block;font-size:11.5px;color:#6b7690;text-transform:uppercase;letter-spacing:.5px}
+.kpi b{display:block;font-size:22px;color:#2d4de0;margin-top:2px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#2d4de0;margin:18px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:13px}.tw table{table-layout:fixed}.tw th:first-child{width:13%}
+th,td{padding:7px 8px;border-bottom:1px solid #e6ebf4;text-align:right;font-variant-numeric:tabular-nums}
+thead th{background:#1f2c6e;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+thead th:first-child,tbody th{text-align:left}
+tbody th{font-weight:600}
+tbody tr:nth-child(even){background:#f8f9fd}
+tr.tot th,tr.tot td{background:#e4eaff;font-weight:700;border-top:2px solid #2d4de0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.obs td{text-align:left}.obs th{text-align:left;font-weight:500;color:#44506f;width:58%}
+.ft{margin-top:18px;padding-top:10px;border-top:1px solid #e6ebf4;color:#8a94ad;font-size:11.5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media (max-width:560px){.two{grid-template-columns:1fr}.hd h1{font-size:21px}.in{padding:14px 10px}.tw th,.tw td{padding:6px 2px;font-size:11px}.tw thead th{font-size:9px;letter-spacing:0}.kpi b{font-size:18px}.obs th,.obs td{font-size:13px}}
+@media print{body{background:#fff}.bar,.tip{display:none}.page{box-shadow:none;margin:0;border-radius:0;max-width:none}.two{grid-template-columns:1fr 1fr}.tw{overflow:visible}tr,.kpi div{break-inside:avoid}}
+</style></head><body>
+<div class="bar"><b>Weekly Results</b><button onclick="window.print()">Ruaj PDF / Printo</button></div>
+<div class="tip">iPhone: shtyp “Ruaj PDF”, pastaj në Print shtyp Share (ose zmadho faqen me dy gishta) dhe zgjidh “Save to Files”.</div>
+<div class="page"><div class="hd"><div><h1>Weekly Results</h1><div class="w">${esc(resLabel)}</div></div><div class="st">Store Code<b>${c(v('w_store'))}</b></div></div>
+<div class="in">
+<div class="kpi"><div><span>Ratio Money</span><b>${c(t('t1'))}</b></div><div><span>Ratio Units</span><b>${c(t('t2'))}</b></div><div><span>Coverage</span><b>${c(t('t3'))}</b></div></div>
+<h2>Rezultatet ditore</h2>
+<div class="tw"><table><thead><tr><th>Dita</th><th>Total Sales</th><th>Total Units</th><th>Worked Hours</th><th>Ratio Money</th><th>Ratio Units</th><th>Coverage</th></tr></thead><tbody>${rows}
+<tr class="tot"><th>TOTALS</th><td>${c(t('tS'))}</td><td>${c(t('tU'))}</td><td>${c(t('tH'))}</td><td>${c(t('t1'))}</td><td>${c(t('t2'))}</td><td>${c(t('t3'))}</td></tr></tbody></table></div>
+<div class="two"><div><h2>Observations</h2><table class="obs"><tbody>${obs}</tbody></table></div>
+<div><h2>Budget</h2><table class="obs"><tbody>
+<tr><th>SRA Budget</th><td>${c(v('w_sra'))}</td></tr><tr><th>CRO Budget</th><td>${c(v('w_cro'))}</td></tr><tr><th><b>TOTAL STORE</b></th><td><b>${c(t('bT'))}</b></td></tr>
+<tr><th>Budgeted Hours</th><td>${c(v('w_bh'))}</td></tr><tr><th>Used up to date</th><td>${c(v('w_used'))}</td></tr><tr><th>Remaining</th><td>${c(t('bR'))}</td></tr>
+<tr><th>% Used</th><td>${c(t('bP2'))}</td></tr><tr><th>% Remaining</th><td>${c(t('bP3'))}</td></tr></tbody></table></div></div>
+<div class="ft"><span>Gjeneruar nga ${esc((prof&&prof.name)||'')}</span><span>${esc(gen)}</span></div>
+</div></div></body></html>`;
+}
 function resBody(){
  const mon=addDays(monOf(WK()),resOff*7),days=[...Array(7)].map((_,i)=>addDays(mon,i)),wk=WK(mon),wkey='wk-'+wk,W=results[wkey]||{};
  const ff=d=>ds(d).split('-').reverse().join('.'),sd=d=>d.getDate()+'/'+(d.getMonth()+1);
@@ -431,7 +484,7 @@ function resBody(){
  <div class="box"><b>Budget</b><div class="grid">${wf('sra','SRA Budget','number',1)}${wf('cro','CRO Budget','number',1)}<div class="st"><span>TOTAL STORE</span><b id="bT"></b></div>
  ${wf('bh','Budgeted Hours','number',1)}${wf('used','Used up to date','number')}
  <div class="st"><span>Remaining</span><b id="bR"></b><span>% Budgeted</span><b id="bP1"></b><span>% Used</span><b id="bP2"></b><span>% Remaining</span><b id="bP3"></b></div></div>
- <button class="btn" data-act="rcopy">Kopjo për Weekly results</button></div>`;
+ <div class="row"><button class="btn" data-act="rcopy">Kopjo për Weekly results</button><button class="btn" data-act="rpdf">Hap si faqe / PDF</button></div></div>`;
 }
 const W=p=>{p.catch(e=>{msg='Gabim: '+(e.code||e.message);render()});return p};
 const tmf=at=>{const d=new Date(at),t=d.toLocaleTimeString('sq-AL',{hour:'2-digit',minute:'2-digit'});return ds(d)===ds(new Date())?t:d.toLocaleDateString('sq-AL',{day:'numeric',month:'short'})+' '+t};
@@ -574,6 +627,9 @@ $('app').onclick=e=>{
    for(const k in OBS)L.push(OBS[k]+': '+$('w_'+k).value);
    L.push('','SRA Budget: '+$('w_sra').value,'CRO Budget: '+$('w_cro').value,'TOTAL STORE: '+$('bT').textContent,'Budgeted Hours: '+$('w_bh').value,'Used up to date: '+$('w_used').value,'Remaining: '+$('bR').textContent,'% Used: '+$('bP2').textContent+'  % Remaining: '+$('bP3').textContent);
    await navigator.clipboard.writeText(L.join('\n'));alert('U kopjua. Ngjite ku të duhet.')}
+  else if(act==='rpdf'){
+   const url=URL.createObjectURL(new Blob([resReport()],{type:'text/html;charset=utf-8'}));
+   const w=window.open(url,'_blank');if(!w)location.href=url}
   else if(act==='whoopen'){const key=id+'.'+b.dataset.k;if(openWho.has(key))openWho.delete(key);else openWho.add(key);render()}
   else if(act==='whotg'){const t=tasks.find(x=>x.id===id),k=b.dataset.k,e2=b.dataset.e,on=!!((((((t.det||{})[hk(WK())]||{}).who||{})[k])||{})[e2]);
    W(updateDoc(doc(db,'tasks',id),{['det.'+hk(WK())+'.who.'+k+'.'+e2]:on?deleteField():true}))}
