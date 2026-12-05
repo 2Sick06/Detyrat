@@ -162,10 +162,14 @@ function subPanel0(t){
  const row=(k,dp,dl)=>{const n=g(k,dp,'n'),d=g(k,dp,'d'),auto=(n!==''&&d!=='')?String(Math.max(0,n-d)):'Mbetur';
   return`<div class="sdf"><span class="dep">${dl}</span>${inp(k,dp,'n','Duhen')}${inp(k,dp,'d','Kryer')}<input class="sd" type="number" inputmode="numeric" min="0" placeholder="${auto}" data-id="${t.id}" data-k="${k}.${dp}" data-f="m" value="${esc(g(k,dp,'m'))}"></div>`};
  return`<button class="ghost" style="margin:8px 0 0" data-act="subtg" data-id="${t.id}">${op?'▾ Mbyll opsionet':'▸ Hap opsionet'}</button>`+(op?`<div class="sdp"><div class="meta">Duhen = units për t'u paketuar · Kryer = sa kemi kryer · Mbetur = sa kanë mbetur (llogaritet vetë, ose shkruaje)</div>${L.map(([k,l])=>`<div class="sdr" style="display:block"><b>${l}</b>${DEP.map(([dp,dl])=>row(k,dp,dl)).join('')}</div>`).join('')}</div>`:'')}
+const openWho=new Set();
 function whoPanel(t){
- const w=hk(WK()),wh=((t.det&&t.det[w])||{}).who||{},sa=wh.sa||{};
+ const L=SUB[t.kind];if(!L)return'';
+ const w=hk(WK()),wh=((t.det&&t.det[w])||{}).who||{};
  const opts=[['','— zgjidh —'],...EMP.map(x=>[x[0],esc(x[1])])];
- return`<div class="sdp"><div class="sdr"><b>Key Holder</b><select class="who" data-id="${t.id}" data-f="kh">${opts.map(([v,l])=>`<option value="${v}"${wh.kh===v?' selected':''}>${l}</option>`).join('')}</select></div><div class="meta">Sales që e bënë:</div><div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0 0">${GRP[2][1].map(e=>`<button class="ghost" style="${sa[e]?'background:var(--ink);color:var(--bg)':''}" data-act="whotg" data-id="${t.id}" data-e="${e}">${sa[e]?'✓ ':''}${esc(EMPN[e][1])}</button>`).join('')}</div></div>`}
+ const rows=L.map(([k,l])=>{const sel=wh[k]||{},ids=Object.keys(sel).filter(e=>sel[e]&&EMPN[e]),key=t.id+'.'+k,op=openWho.has(key);
+  return`<div class="sdr" style="display:block"><b>${l}</b>: <span class="meta">${ids.length?ids.map(e=>esc(EMPN[e][1])).join(', '):'—'}</span> <button class="ghost" data-act="whoopen" data-id="${t.id}" data-k="${k}">${op?'▾ Mbyll':'▸ Kush e bëri'}</button>${op?`<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0 0">${EMP.map(x=>`<button class="ghost" style="${sel[x[0]]?'background:var(--ink);color:var(--bg)':''}" data-act="whotg" data-id="${t.id}" data-k="${k}" data-e="${x[0]}">${sel[x[0]]?'✓ ':''}${esc(x[1])}</button>`).join('')}</div>`:''}</div>`}).join('');
+ return`<div class="sdp"><div class="sdr"><b>Key Holder</b><select class="who" data-id="${t.id}" data-f="kh">${opts.map(([v,l])=>`<option value="${v}"${wh.kh===v?' selected':''}>${l}</option>`).join('')}</select></div>${rows}</div>`}
 function subPanel(t){const b=subPanel0(t);return b?b+whoPanel(t):''}
 const EMP=[['jehone','Jehonë A.','Jehonë Abdullahu'],['albiane','Albianë S.','Albianë Shala'],['altin','Altin I.','Altin Isufi'],['donjeta','Donjeta B.','Donjeta Bajra'],['edonisa','Edonisa I.','Edonisa Ismajli'],['ermira','Ermira S.','Ermira Shala'],['ermire','Ermirë M.','Ermirë Mustafa'],['jonida','Jonida R.','Jonida Rexhepi Hajrizi'],['njomza','Njomza B.','Njomza Berisha'],['rinord','Rinord K.','Rinord Kadriu'],['shkodran','Shkodran B.','Shkodran Baliu']];
 const GRP=[['Store Manager',['jehone']],['Deputy Manager',['albiane']],['Sales Assistant / Cashier',['altin','donjeta','edonisa','ermira','ermire','jonida','njomza','rinord']],['Third Responsible',['shkodran']]];
@@ -569,8 +573,9 @@ $('app').onclick=e=>{
    for(const k in OBS)L.push(OBS[k]+': '+$('w_'+k).value);
    L.push('','SRA Budget: '+$('w_sra').value,'CRO Budget: '+$('w_cro').value,'TOTAL STORE: '+$('bT').textContent,'Budgeted Hours: '+$('w_bh').value,'Used up to date: '+$('w_used').value,'Remaining: '+$('bR').textContent,'% Used: '+$('bP2').textContent+'  % Remaining: '+$('bP3').textContent);
    await navigator.clipboard.writeText(L.join('\n'));alert('U kopjua. Ngjite ku të duhet.')}
-  else if(act==='whotg'){const t=tasks.find(x=>x.id===id),e2=b.dataset.e,on=!!((((t.det||{})[hk(WK())]||{}).who||{}).sa||{})[e2];
-   W(updateDoc(doc(db,'tasks',id),{['det.'+hk(WK())+'.who.sa.'+e2]:on?deleteField():true}))}
+  else if(act==='whoopen'){const key=id+'.'+b.dataset.k;if(openWho.has(key))openWho.delete(key);else openWho.add(key);render()}
+  else if(act==='whotg'){const t=tasks.find(x=>x.id===id),k=b.dataset.k,e2=b.dataset.e,on=!!((((((t.det||{})[hk(WK())]||{}).who||{})[k])||{})[e2]);
+   W(updateDoc(doc(db,'tasks',id),{['det.'+hk(WK())+'.who.'+k+'.'+e2]:on?deleteField():true}))}
   else if(act==='addopt'){const d=+b.dataset.d,k=b.dataset.k,o=OPT.find(x=>x[0]===k);if(!o)return;const dd=addDays(monOf(WK()),d);
    W(addDoc(collection(db,'tasks'),{title:o[1],day:d,dt:ds(dd),owner:'Të gjithë',src:'Rutinë',dl:d===6?'14:00':'19:00',once:true,wk:WK(),done:null,ph:null,vc:null,nt:'',lk:'',mv:false,kind:k,by:prof.name}));render()}
   else if(act==='showadd'){showAdd=!showAdd;if(showAdd&&!tdraft.d)tdraft.d=ds(new Date());render()}
