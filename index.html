@@ -359,7 +359,7 @@ function oGenBar(){
  <div class="row" style="margin:8px 0"><label>Modeli fiks Store/Deputy</label>${sel('fix',[['yes','Po'],['no','Jo']],c.fix)}</div>
  <div class="meta">Store: e hënë punë, e martë nga 10:30, e enjte Free, e diel Free. Deputy: e hënë punë, e mërkurë Free, e premte nga 10:30, e shtunë Free.</div>
  <div class="meta">Free dhe Mungesat që shënon para gjenerimit ruhen.</div>
- <button class="ghost" data-act="ogenfill">Plotëso vetëm kutitë bosh</button>${isAdmin()?'<button class="ghost" data-act="oclean">🗑 Fshi oraret e vjetra</button>':''}</div>`:''}`}
+ <button class="ghost" data-act="ogenfill">Plotëso vetëm kutitë bosh</button>${isAdmin()?'<div class="meta" style="margin-top:10px">Pastrimi (vetëm admin)</div><button class="ghost" data-act="odelwk">🗑 Fshi javën që po shihet</button><button class="ghost" data-act="oclean">🗑 Fshi oraret para javës së kaluar</button><button class="ghost" data-act="odelall">🗑 Fshi TË GJITHA oraret</button>':''}</div>`:''}`}
 
 function card(t){
  const[c,l]=status(t),o=eo(t),moved=t.mvd&&t.mvd.wk===WK(),inf=infoW(t,WK());
@@ -603,7 +603,7 @@ function render(){
  nv.hidden=false;const na=$('navAdmin');na.hidden=!isAdmin();const pc=members.filter(m=>m.status==='pending').length;na.innerHTML='<span>⚙️</span>Admin'+(pc?' ('+pc+')':'');const un=chat.filter(m=>m.uid!==user.uid&&m.at>chatSeen).length;$('navChat').innerHTML='<span>💬</span>Chat'+(un&&tab!=='chat'?' <b class="dot">●</b>':'');
  if(tab==='admin'&&!isAdmin())tab='sot';
  nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- const head=`${online?'':'<div class="off">Pa internet · ndryshimet ruhen dhe dërgohen kur kthehet interneti</div>'}<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':tab==='res'?'Rezultatet':tab==='chat'?'Chat':tab==='orar'?'Orari':tab==='hist'?'Historiku':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})} · v3</div>
+ const head=`${online?'':'<div class="off">Pa internet · ndryshimet ruhen dhe dërgohen kur kthehet interneti</div>'}<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':tab==='res'?'Rezultatet':tab==='chat'?'Chat':tab==='orar'?'Orari':tab==='hist'?'Historiku':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})} · v4</div>
  <div class="me">${esc(prof.name)} · ${esc(prof.role)} <button class="lnk" data-act="logout">Dil</button>${pushOn()?'<span class="pill ok">🔔 Njoftimet aktive</span>':'<button class="ghost" style="margin:0" data-act="push">Aktivizo njoftimet</button>'}</div></header>`;
  let body='';
  if(tab==='sot'){
@@ -784,6 +784,15 @@ $('app').onclick=e=>{
   else if(act==='odeliv'){const c=oCfg(),d=+b.dataset.d,n=c.deliv.includes(d)?c.deliv.filter(x=>x!==d):[...c.deliv,d].sort();W(setDoc(doc(db,'meta','schedule'),{cfg:{deliv:n}},{merge:true}))}
   else if(act==='oq'){$('o_s').value=b.dataset.s;$('o_e').value=b.dataset.t}
   else if(act==='osave'){const a=$('o_s').value,c=$('o_e').value;if(!a||!c){msg='Zgjidh orën e fillimit dhe të mbarimit.';render();return}msg='';oSet(a+'-'+c)}
+  else if(act==='odelwk'){if(!isAdmin())return;
+   if(!(sched.orar||{})[oWk]){oNote='Kjo javë nuk ka orar për t\'u fshirë.';render();return}
+   if(!confirm('Të fshihet orari i javës '+fd(oWk)+'? Kjo nuk kthehet pas.'))return;
+   W(setDoc(doc(db,'meta','schedule'),{orar:{[oWk]:deleteField()}},{merge:true}));oNote='Orari i javës u fshi.';oUndo=null;render()}
+  else if(act==='odelall'){if(!isAdmin())return;
+   const all=Object.keys(sched.orar||{});if(!all.length){oNote='Nuk ka orare.';render();return}
+   if(!confirm('Të fshihen TË GJITHA '+all.length+' javët e orarit? Kjo nuk kthehet pas.')||!confirm('Je i sigurt? Fshihet gjithçka në Orari.'))return;
+   const del={};all.forEach(w=>{del[w]=deleteField()});
+   W(setDoc(doc(db,'meta','schedule'),{orar:del},{merge:true}));oNote='U fshinë të gjitha oraret.';oUndo=null;render()}
   else if(act==='oclean'){if(!isAdmin())return;
    const lim=ds(addDays(addDays(new Date(),-wdOf(new Date())),-7)),old=Object.keys(sched.orar||{}).filter(w=>w<lim);
    if(!old.length){oNote='Nuk ka orare të vjetra për t\'u fshirë.';render();return}
