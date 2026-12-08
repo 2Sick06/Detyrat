@@ -169,6 +169,19 @@ function subPanel0(t){
   return`<div class="sdf"><span class="dep">${dl}</span>${inp(k,dp,'n','Duhen')}${inp(k,dp,'d','Kryer')}<input class="sd" type="number" inputmode="numeric" min="0" placeholder="${auto}" data-id="${t.id}" data-k="${k}.${dp}" data-f="m" value="${esc(g(k,dp,'m'))}"></div>`};
  return`<button class="ghost" style="margin:8px 0 0" data-act="subtg" data-id="${t.id}">${op?'▾ Mbyll opsionet':'▸ Hap opsionet'}</button>`+(op?`<div class="sdp"><div class="meta">Duhen = units për t'u paketuar · Kryer = sa kemi kryer · Mbetur = sa kanë mbetur (llogaritet vetë, ose shkruaje)</div>${L.map(([k,l])=>`<div class="sdr" style="display:block"><b>${l}</b>${DEP.map(([dp,dl])=>row(k,dp,dl)).join('')}</div>`).join('')}</div>`:'')}
 const openWho=new Set();
+let pickDone=null;
+const normN=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const meEmp=()=>{const n=normN(prof&&prof.name);const f=EMP.find(x=>n.startsWith(x[0]));return f?f[0]:''};
+function workersFor(t){const wk=ds(monOf(WK())),day=t.once?t.day:ed(t),o=((sched.orar||{})[wk])||{};return EMP.filter(x=>pSh(((o[x[0]]||{})[day])||''))}
+function pickerHtml(t){
+ const w=workersFor(t),ids=new Set(w.map(x=>x[0])),me=meEmp(),rest=EMP.filter(x=>!ids.has(x[0]));
+ const b=(x,cls)=>`<button class="${cls}" style="margin:0;padding:6px 10px;font-size:13px" data-act="dopick" data-id="${t.id}" data-e="${x[0]}">${esc(x[1])}${x[0]===me?' (unë)':''}</button>`;
+ return`<div class="sdp"><div class="meta"><b>Kush e kreu këtë detyrë?</b></div>
+ ${me?'':`<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0 0"><button class="ghost" style="margin:0;padding:6px 10px;font-size:13px" data-act="dopick" data-id="${t.id}" data-e="">Unë (${esc(prof.name)})</button></div>`}
+ <div class="meta" style="margin:8px 0 4px">Në turn atë ditë</div><div class="row" style="gap:6px;flex-wrap:wrap">${w.length?w.map(x=>b(x,'btn')).join(''):'<span class="meta">Orari i asaj dite nuk është plotësuar</span>'}</div>
+ <div class="meta" style="margin:8px 0 4px">Të tjerë</div><div class="row" style="gap:6px;flex-wrap:wrap">${rest.map(x=>b(x,'ghost')).join('')}</div>
+ <button class="lnk" data-act="dopickx" style="margin-top:8px">Anulo</button></div>`}
+const whoLine=inf=>`Kryer nga ${esc(inf.by)} në ${esc(inf.at)}${inf.cb&&inf.cb!==inf.by?' · konfirmuar nga '+esc(inf.cb):''}`;
 function whoPanel(t){
  const L=SUB[t.kind];if(!L)return'';
  const w=hk(WK()),wh=((t.det&&t.det[w])||{}).who||{};
@@ -346,7 +359,7 @@ function oGenBar(){
  <div class="row" style="margin:8px 0"><label>Modeli fiks Store/Deputy</label>${sel('fix',[['yes','Po'],['no','Jo']],c.fix)}</div>
  <div class="meta">Store: e hënë punë, e martë nga 10:30, e enjte Free, e diel Free. Deputy: e hënë punë, e mërkurë Free, e premte nga 10:30, e shtunë Free.</div>
  <div class="meta">Free dhe Mungesat që shënon para gjenerimit ruhen.</div>
- <button class="ghost" data-act="ogenfill">Plotëso vetëm kutitë bosh</button></div>`:''}`}
+ <button class="ghost" data-act="ogenfill">Plotëso vetëm kutitë bosh</button>${isAdmin()?'<button class="ghost" data-act="oclean">🗑 Fshi oraret e vjetra</button>':''}</div>`:''}`}
 
 function card(t){
  const[c,l]=status(t),o=eo(t),moved=t.mvd&&t.mvd.wk===WK(),inf=infoW(t,WK());
@@ -354,7 +367,7 @@ function card(t){
  const ab=!isDone(t)&&o===prof.role&&(o==='Store Manager'||o==='Deputy')?`<button class="ghost" data-act="abs" data-id="${t.id}">Jam mungesë</button>`:'';
  return`<div class="task ${c}"><button class="chk" data-act="done" data-id="${t.id}" aria-label="Shëno si kryer">${isDone(t)?'✓':''}</button><div class="t"><strong>${esc(t.title||'Detyrë pa titull')}</strong>
  <div class="meta"><span class="pill ${c}">${l}</span><span class="pill">${esc(t.src)}</span>${esc(o)} · afati ${t.dt?esc(fd(t.dt))+' · ':''}${esc(t.dl)}</div>
- ${isDone(t)&&inf?`<div class="meta">Kryer nga ${esc(inf.by)} në ${esc(inf.at)}</div>`:''}
+ ${isDone(t)&&inf?`<div class="meta">${whoLine(inf)}</div>`:''}${pickDone===t.id&&!isDone(t)?pickerHtml(t):''}
  ${t.ov&&t.ov.wk===WK()?`<div class="meta">${esc(t.ov.note)}</div>`:''}${moved?`<div class="meta">Zhvendosur te ${D[t.mvd.day].toLowerCase()}</div>`:''}
  ${subPanel(t)}${extras(t,'tasks')}${t.once?`<button class="ghost" data-act="deltask" data-id="${t.id}">Fshij detyrën</button>`:''}${ab}${mv}</div></div>`;
 }
@@ -652,14 +665,14 @@ function histEntries(){
    const wk=t.done.wk||t.wk||WK();
    const date=t.dt||ds(addDays(monOf(t.wk||wk),t.day||0));
    const dk=det[hk(wk)]?hk(wk):Object.keys(det)[0];
-   out.push({t,date,by:t.done.by||'',at:t.done.at||'',dt:dk?det[dk]:null,ticked:true});
+   out.push({t,date,by:t.done.by||'',at:t.done.at||'',cb:t.done.cb||'',dt:dk?det[dk]:null,ticked:true});
   }else{
    const hs=t.hist||{},keys=new Set([...Object.keys(hs),...Object.keys(det)]);
    for(const k of keys){
     const wk=k.slice(1).replace('_','-W'),h=hs[k];
     if(!/^\d{4}-W\d\d$/.test(wk))continue;
     if(!h&&!det[k])continue;
-    out.push({t,date:ds(addDays(monOf(wk),t.day||0)),by:h?h.by||'':'',at:h?h.at||'':'',dt:det[k]||null,ticked:!!h});
+    out.push({t,date:ds(addDays(monOf(wk),t.day||0)),by:h?h.by||'':'',at:h?h.at||'':'',cb:h?h.cb||'':'',dt:det[k]||null,ticked:!!h});
    }
   }
  }
@@ -701,7 +714,7 @@ function histBody(){
  let h=f+`<div class="meta" style="margin:0 16px">${all.length} shënime</div>`,last='';
  for(const x of all){
   if(x.date!==last){last=x.date;h+=`<h2>${D[wdOf(pd(x.date))]} · ${fd(x.date)}${x.date===tds?' (sot)':''}</h2>`}
-  const who=x.by?`✓ ${esc(x.by)}${x.at?' · '+esc(x.at):''}`:'Pa shënuar si e kryer';
+  const who=x.by?`✓ ${esc(x.by)}${x.at?' · '+esc(x.at):''}${x.cb&&x.cb!==x.by?' · konfirmuar nga '+esc(x.cb):''}`:'Pa shënuar si e kryer';
   h+=`<div class="task${x.ticked?' ok':''}"><div class="t"><strong>${esc(x.t.title)}</strong><div class="meta">${who}</div>${histDetail(x.t,x.dt)}</div></div>`;
  }
  return h;
@@ -771,14 +784,24 @@ $('app').onclick=e=>{
   else if(act==='odeliv'){const c=oCfg(),d=+b.dataset.d,n=c.deliv.includes(d)?c.deliv.filter(x=>x!==d):[...c.deliv,d].sort();W(setDoc(doc(db,'meta','schedule'),{cfg:{deliv:n}},{merge:true}))}
   else if(act==='oq'){$('o_s').value=b.dataset.s;$('o_e').value=b.dataset.t}
   else if(act==='osave'){const a=$('o_s').value,c=$('o_e').value;if(!a||!c){msg='Zgjidh orën e fillimit dhe të mbarimit.';render();return}msg='';oSet(a+'-'+c)}
+  else if(act==='oclean'){if(!isAdmin())return;
+   const lim=ds(addDays(addDays(new Date(),-wdOf(new Date())),-7)),old=Object.keys(sched.orar||{}).filter(w=>w<lim);
+   if(!old.length){oNote='Nuk ka orare të vjetra për t\'u fshirë.';render();return}
+   if(!confirm('Të fshihen '+old.length+' javë të vjetra të orarit? Ruhen java e kaluar, kjo javë dhe ato të ardhshme. Kjo nuk kthehet pas.'))return;
+   const del={};old.forEach(w=>{del[w]=deleteField()});
+   W(setDoc(doc(db,'meta','schedule'),{orar:del},{merge:true}));oNote='U fshinë '+old.length+' javë të vjetra.';oUndo=null;render()}
   else if(act==='ofree')oSet('F')
   else if(act==='oabs')oSet('A:'+(($('o_n').value||'Mungesë').trim().slice(0,14)))
   else if(act==='oclr')oSet(null)
   else if(act==='sync'){if(!isAdmin()||!confirm('Të përditësohen detyrat javore sipas listës së re?'))return;await syncRoutines()}
   else if(act==='seed'){const bt=writeBatch(db);seedList().forEach(t=>bt.set(doc(collection(db,'tasks')),t));await bt.commit()}
   else if(act==='done'){const t=tasks.find(x=>x.id===id),w=WK(),k='hist.'+hk(w);
-   if(isDone(t))W(updateDoc(doc(db,'tasks',id),{[k]:deleteField(),done:null}));
-   else W(updateDoc(doc(db,'tasks',id),t.once?{done:{by:prof.name,at:hm(),wk:w}}:{[k]:{by:prof.name,at:hm()}}))}
+   if(isDone(t)){pickDone=null;W(updateDoc(doc(db,'tasks',id),{[k]:deleteField(),done:null}))}
+   else{pickDone=pickDone===id?null:id;render()}}
+  else if(act==='dopickx'){pickDone=null;render()}
+  else if(act==='dopick'){const t=tasks.find(x=>x.id===id),w=WK(),k='hist.'+hk(w),e2=b.dataset.e,me=meEmp();
+   const by=(!e2||e2===me)?prof.name:EMPN[e2][1],rec={by,at:hm(),cb:prof.name};pickDone=null;
+   W(updateDoc(doc(db,'tasks',id),t.once?{done:{...rec,wk:w}}:{[k]:rec}));render()}
   else if(act==='abs'){const t=tasks.find(x=>x.id===id);W(updateDoc(doc(db,'tasks',id),{ov:{wk:WK(),owner:'Third',note:'Kaloi nga '+eo(t)+' te Third (mungesë)'}}))}
   else if(act==='rec'){await toggleRec()}
   else if(act==='add'){const t=draft.nt.trim(),nn=draft.nn.trim(),lk=draft.nl.trim();if(!t&&!nn&&!lk&&!draft.ph&&!draft.vc){msg='Shkruaj diçka ose shto foto/zë.';render();return}
