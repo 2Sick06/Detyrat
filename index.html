@@ -367,7 +367,7 @@ function card(t){
  const ab=!isDone(t)&&o===prof.role&&(o==='Store Manager'||o==='Deputy')?`<button class="ghost" data-act="abs" data-id="${t.id}">Jam mungesë</button>`:'';
  return`<div class="task ${c}"><button class="chk" data-act="done" data-id="${t.id}" aria-label="Shëno si kryer">${isDone(t)?'✓':''}</button><div class="t"><strong>${esc(t.title||'Detyrë pa titull')}</strong>
  <div class="meta"><span class="pill ${c}">${l}</span><span class="pill">${esc(t.src)}</span>${esc(o)} · afati ${t.dt?esc(fd(t.dt))+' · ':''}${esc(t.dl)}</div>
- ${isDone(t)&&inf?`<div class="meta">${whoLine(inf)}</div>`:''}${pickDone===t.id&&!isDone(t)?pickerHtml(t):''}
+ ${isDone(t)&&inf?`<div class="meta">${whoLine(inf)}</div>`:''}${pickDone===t.id?pickerHtml(t):''}${isDone(t)&&pickDone!==t.id?`<button class="ghost" data-act="dochg" data-id="${t.id}">Ndrysho kush e kreu</button>`:''}
  ${t.ov&&t.ov.wk===WK()?`<div class="meta">${esc(t.ov.note)}</div>`:''}${moved?`<div class="meta">Zhvendosur te ${D[t.mvd.day].toLowerCase()}</div>`:''}
  ${subPanel(t)}${extras(t,'tasks')}${t.once?`<button class="ghost" data-act="deltask" data-id="${t.id}">Fshij detyrën</button>`:''}${ab}${mv}</div></div>`;
 }
@@ -603,7 +603,7 @@ function render(){
  nv.hidden=false;const na=$('navAdmin');na.hidden=!isAdmin();const pc=members.filter(m=>m.status==='pending').length;na.innerHTML='<span>⚙️</span>Admin'+(pc?' ('+pc+')':'');const un=chat.filter(m=>m.uid!==user.uid&&m.at>chatSeen).length;$('navChat').innerHTML='<span>💬</span>Chat'+(un&&tab!=='chat'?' <b class="dot">●</b>':'');
  if(tab==='admin'&&!isAdmin())tab='sot';
  nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- const head=`${online?'':'<div class="off">Pa internet · ndryshimet ruhen dhe dërgohen kur kthehet interneti</div>'}<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':tab==='res'?'Rezultatet':tab==='chat'?'Chat':tab==='orar'?'Orari':tab==='hist'?'Historiku':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})}</div>
+ const head=`${online?'':'<div class="off">Pa internet · ndryshimet ruhen dhe dërgohen kur kthehet interneti</div>'}<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':tab==='res'?'Rezultatet':tab==='chat'?'Chat':tab==='orar'?'Orari':tab==='hist'?'Historiku':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})} · v3</div>
  <div class="me">${esc(prof.name)} · ${esc(prof.role)} <button class="lnk" data-act="logout">Dil</button>${pushOn()?'<span class="pill ok">🔔 Njoftimet aktive</span>':'<button class="ghost" style="margin:0" data-act="push">Aktivizo njoftimet</button>'}</div></header>`;
  let body='';
  if(tab==='sot'){
@@ -798,10 +798,14 @@ $('app').onclick=e=>{
   else if(act==='done'){const t=tasks.find(x=>x.id===id),w=WK(),k='hist.'+hk(w);
    if(isDone(t)){pickDone=null;W(updateDoc(doc(db,'tasks',id),{[k]:deleteField(),done:null}))}
    else{pickDone=pickDone===id?null:id;render()}}
+  else if(act==='dochg'){pickDone=id;render()}
   else if(act==='dopickx'){pickDone=null;render()}
   else if(act==='dopick'){const t=tasks.find(x=>x.id===id),w=WK(),k='hist.'+hk(w),e2=b.dataset.e,me=meEmp();
-   const by=(!e2||e2===me)?prof.name:EMPN[e2][1],rec={by,at:hm(),cb:prof.name};pickDone=null;
-   W(updateDoc(doc(db,'tasks',id),t.once?{done:{...rec,wk:w}}:{[k]:rec}));render()}
+   const by=(!e2||e2===me)?prof.name:EMPN[e2][1];pickDone=null;
+   if(isDone(t)){const inf=infoW(t,w)||{},cb=inf.cb||inf.by||prof.name,p=t.once?'done.':k+'.';
+    W(updateDoc(doc(db,'tasks',id),{[p+'by']:by,[p+'cb']:cb}))}
+   else{const rec={by,at:hm(),cb:prof.name};W(updateDoc(doc(db,'tasks',id),t.once?{done:{...rec,wk:w}}:{[k]:rec}))}
+   render()}
   else if(act==='abs'){const t=tasks.find(x=>x.id===id);W(updateDoc(doc(db,'tasks',id),{ov:{wk:WK(),owner:'Third',note:'Kaloi nga '+eo(t)+' te Third (mungesë)'}}))}
   else if(act==='rec'){await toggleRec()}
   else if(act==='add'){const t=draft.nt.trim(),nn=draft.nn.trim(),lk=draft.nl.trim();if(!t&&!nn&&!lk&&!draft.ph&&!draft.vc){msg='Shkruaj diçka ose shto foto/zë.';render();return}
