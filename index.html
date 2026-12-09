@@ -231,7 +231,8 @@ function oSet(val){if(!oEdit)return;const{e,d}=oEdit;W(setDoc(doc(db,'meta','sch
 // ===== Orari: gjenerimi automatik i javës =====
 let oGenOpen=false,oUndo=null,oNote='';
 let MGR=[];const BUSYD=[1,4,5,6];
-const oCfg=()=>{const c=sched.cfg||{};return{kh:c.kh||'',deliv:Array.isArray(c.deliv)?c.deliv:[1,4],close:c.close||'22:30',all8:c.all8||'auto',fix:c.fix||'yes'}};
+const oCfg=()=>{const c=sched.cfg||{};return{kh:c.kh||'',deliv:Array.isArray(c.deliv)?c.deliv:[1,4],close:c.close||'22:30',all8:c.all8||'auto',fix:c.fix||'yes',lim:Array.isArray(c.lim)?c.lim:[]}};
+const oLimOk=(c,e,d,t)=>!(c.lim.includes(e)&&(t[1]>20.5+1e-9||(c.deliv.includes(d)&&t[0]<10.5-1e-9)));
 const oClose=c=>c.close==='24:00'?24:c.close==='23:00'?23:22.5;
 const oEnd=c=>{const k=oClose(c);return k>22.5?k:22};
 const oFull8=(c,d)=>c.all8==='yes'||(c.all8==='auto'&&dDate(d).getMonth()===11&&dDate(d).getDate()>=20);
@@ -281,7 +282,7 @@ function oPlan(mode){
   const prevEnd=e=>{const v=d>0?res[e][d-1]:(((pw[e]||{})[6])||'');const p=pSh(v);return p?p[1]:null};
   const nextStart=e=>{const v=d<6?res[e][d+1]:'';const p=pSh(v);return p?p[0]:null};
   const crit=e=>{if(d>=6||!mg.includes(e))return false;const op=mg.filter(x=>{const v=res[x][d+1];if(!v)return true;const p=pSh(v);return p&&p[0]<=9});if(!op.includes(e))return false;return op.filter(x=>{const p=pSh(res[x][d]);return !(p&&p[1]>20.5)}).length<=1};
-  const okT=(e,t)=>{const pe=prevEnd(e),ns=nextStart(e);return(pe===null||t[0]>=pe-12-1e-9)&&(ns===null||t[1]<=ns+12+1e-9)&&!(t[1]>20.5&&crit(e))};
+  const okT=(e,t)=>{const pe=prevEnd(e),ns=nextStart(e);return oLimOk(c,e,d,t)&&(pe===null||t[0]>=pe-12-1e-9)&&(ns===null||t[1]<=ns+12+1e-9)&&!(t[1]>20.5&&crit(e))};
   const add=(a,b)=>{for(let s=Math.round(a*2);s<Math.round(b*2)&&s<48;s++)cov[s]++};
   EMP.forEach(x=>{const p=pSh(res[x[0]][d]);if(p)add(p[0],p[1])});
   let pool=EMP.map(x=>x[0]).filter(e=>!res[e][d]);
@@ -306,7 +307,7 @@ function oPlan(mode){
       if(g>0&&sc>bs){bs=sc;best=[e,t]}})});
     if(!best)break;give(best[0],best[1])}};
   pick(0);pick(1);
-  pool.slice().forEach((e,i)=>{const T0=(mg.includes(e)||full)?T8:T4,Tf=T0.filter(t=>okT(e,t)),T=Tf.length?Tf:T0;give(e,T[(i+d+rot)%T.length])});
+  pool.slice().forEach((e,i)=>{const T00=(mg.includes(e)||full)?T8:T4,TL=T00.filter(t=>oLimOk(c,e,d,t)),T0=TL.length?TL:T00,Tf=T0.filter(t=>okT(e,t)),T=Tf.length?Tf:T0;give(e,T[(i+d+rot)%T.length])});
  }
  return{res,old,c}}
 function oGen(mode){
@@ -328,7 +329,7 @@ function oCheck(){
   let any=false;
   EMP.forEach(x=>{const p=pSh(v(x[0],d));if(p){any=true;for(let s=Math.round(p[0]*2);s<Math.round(p[1]*2)&&s<48;s++){cov[s]++;if(mg.includes(x[0]))mc[s]++}}});
   if(!any){out.push(nm+': pa turne');continue}
-  EMP.forEach(x=>{const e=x[0],p=pSh(v(e,d));if(!p)return;const pv=d>0?oGet(e,d-1):((((sched.orar||{})[ds(addDays(pd(oWk),-7))]||{})[e]||{})[6]||''),q=pSh(pv);if(q&&p[0]<q[1]-12-1e-9)out.push(nm+': '+x[1]+' pa 12 orë pushim')});
+  EMP.forEach(x=>{const e=x[0],p=pSh(v(e,d));if(!p)return;const pv=d>0?oGet(e,d-1):((((sched.orar||{})[ds(addDays(pd(oWk),-7))]||{})[e]||{})[6]||''),q=pSh(pv);if(q&&p[0]<q[1]-12-1e-9)out.push(nm+': '+x[1]+' pa 12 orë pushim');if(!oLimOk(c,e,d,p))out.push(nm+': '+x[1]+' ka kufizim (pa delivery, pa turn pas 20:30)')});
   if(c.fix!=='no'&&d===0)[SM(),DM()].forEach(e=>{const w=v(e,0);if(!pSh(w)&&!w.startsWith('A:'))out.push(nm+': '+EMPN[e][1]+' duhet të punojë (e hënë e detyrueshme)')});
   if(v(SM(),d)==='F'&&v(DM(),d)==='F')out.push(nm+': Store dhe Deputy të dy Free');
   if(d>=5){const n=mg.filter(e=>v(e,d)==='F').length;if(n>=2)out.push(nm+': '+n+' menaxherë Free në vikend')}
@@ -355,6 +356,7 @@ function oGenBar(){
  <div class="row" style="margin:8px 0"><label>Mbyllja</label>${sel('close',[['22:30','22:30'],['23:00','23:00 (sezon)'],['24:00','24:00 (zbritje)']],c.close)}</div>
  <div class="row" style="margin:8px 0"><label>Të gjithë 8 orë</label>${sel('all8',[['auto','Auto (nga 20 dhjetor)'],['yes','Po (sezon)'],['no','Jo']],c.all8)}</div>
  <div class="meta">Ditët e delivery (2 veta në mëngjes):</div><div class="row" style="margin:6px 0;gap:4px;flex-wrap:wrap">${dv}</div>
+ <div class="meta">Staf me kufizim (pa delivery në mëngjes, pa turn që mbaron pas 20:30):</div><div class="row" style="margin:6px 0;gap:4px;flex-wrap:wrap">${EMP.filter(x=>!oMgrs(c).includes(x[0])).map(x=>`<button class="${c.lim.includes(x[0])?'btn':'ghost'}" style="margin:0;padding:6px 8px" data-act="olim" data-e="${esc(x[0])}">${esc(x[1])}</button>`).join('')}</div>
  <div class="row" style="margin:8px 0"><label>Modeli fiks Store/Deputy</label>${sel('fix',[['yes','Po'],['no','Jo']],c.fix)}</div>
  <div class="meta">Store: e hënë punë, e martë nga 10:30, e enjte Free, e diel Free. Deputy: e hënë punë, e mërkurë Free, e premte nga 10:30, e shtunë Free.</div>
  <div class="meta">Free dhe Mungesat që shënon para gjenerimit ruhen.</div>
@@ -781,6 +783,7 @@ $('app').onclick=e=>{
   else if(act==='ogenfill')oGen('fill')
   else if(act==='oset'){oGenOpen=!oGenOpen;render()}
   else if(act==='oundo')oUndoDo()
+  else if(act==='olim'){const c=oCfg(),e=b.dataset.e,n=c.lim.includes(e)?c.lim.filter(x=>x!==e):[...c.lim,e];W(setDoc(doc(db,'meta','schedule'),{cfg:{lim:n}},{merge:true}))}
   else if(act==='odeliv'){const c=oCfg(),d=+b.dataset.d,n=c.deliv.includes(d)?c.deliv.filter(x=>x!==d):[...c.deliv,d].sort();W(setDoc(doc(db,'meta','schedule'),{cfg:{deliv:n}},{merge:true}))}
   else if(act==='oq'){$('o_s').value=b.dataset.s;$('o_e').value=b.dataset.t}
   else if(act==='osave'){const a=$('o_s').value,c=$('o_e').value;if(!a||!c){msg='Zgjidh orën e fillimit dhe të mbarimit.';render();return}msg='';oSet(a+'-'+c)}
