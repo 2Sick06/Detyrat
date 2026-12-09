@@ -829,7 +829,7 @@ $('app').onclick=e=>{
    W(addDoc(collection(db,'tasks'),{title,day:wdOf(pd($('d'+id).value||ds(new Date()))),dt:$('d'+id).value||ds(new Date()),owner:$('o'+id).value,src:n.src,dl:$('h'+id).value||'17:00',once:true,wk:WK(pd($('d'+id).value||ds(new Date()))),done:null,ph:n.ph||null,vc:n.vc||null,nt:n.nt||'',lk:n.lk||'',mv:false}));
    if(b.dataset.keep)W(updateDoc(doc(db,'inbox',id),{title:''}));else W(deleteDoc(doc(db,'inbox',id)))}
   else if(act==='appr'){const n=members.filter(m=>m.status==='approved'||(m.email||'').toLowerCase()===ADMIN).length;if(n>=cfg.max){msg='Ke arritur kufirin prej '+cfg.max+' përdoruesish. Rrite numrin maksimal ose hiq dikë.';render();return}await updateDoc(doc(db,'users',id),{status:'approved'})}
-  else if(act==='savestaff'){let j;try{j=JSON.parse($('stf').value)}catch(e){msg='JSON i pavlefshëm.';render();return}if(!j||!Array.isArray(j.emp)||!Array.isArray(j.grp)||!Array.isArray(j.mgr)){msg='Mungon emp, grp ose mgr.';render();return}await setDoc(doc(db,'meta','staff'),j);msg='Stafi u ruajt.';render()}
+  else if(act==='savestaff'){let j;try{j=JSON.parse($('stf').value)}catch(e){msg='JSON i pavlefshëm.';render();return}if(!j||!Array.isArray(j.emp)||!Array.isArray(j.grp)||!Array.isArray(j.mgr)){msg='Mungon emp, grp ose mgr.';render();return}await setDoc(doc(db,'meta','staff'),{json:JSON.stringify(j)});msg='Stafi u ruajt.';render()}
   else if(act==='rej'){await updateDoc(doc(db,'users',id),{status:'rejected'})}
   else if(act==='revoke'){if(!confirm('Të hiqet qasja?'))return;await updateDoc(doc(db,'users',id),{status:'rejected'})}
   else if(act==='push'){
@@ -866,7 +866,7 @@ function sub(){
  unsubs.forEach(f=>f());subbed=true;
  unsubs=[onSnapshot(query(collection(db,'chat'),orderBy('at','desc'),limit(100)),s=>{chat=s.docs.map(d=>({id:d.id,...d.data()})).reverse();if(tab==='chat')updateChat();else soft()},()=>{}),onSnapshot(query(collection(db,'handover'),orderBy('at','desc'),limit(20)),s=>{handover=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{}),onSnapshot(collection(db,'results'),s=>{results={};s.docs.forEach(d=>{results[d.id]=d.data()});soft()},()=>{}),onSnapshot(collection(db,'config'),s=>{const d=s.docs.find(x=>x.id==='settings');cfg={max:d&&d.data().max||4};soft()},()=>{}),...(isAdmin()?[onSnapshot(collection(db,'users'),s=>{members=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{})]:[]),onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));soft()}),
  onSnapshot(collection(db,'inbox'),s=>{inbox=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||'').localeCompare(a.at||''));soft()}),
- onSnapshot(doc(db,'meta','schedule'),s=>{sched=s.exists()?s.data():{};soft()}),onSnapshot(doc(db,'meta','staff'),s=>{staffRaw=s.exists()?s.data():null;applyStaff(staffRaw);soft()},()=>{})];
+ onSnapshot(doc(db,'meta','schedule'),s=>{sched=s.exists()?s.data():{};soft()}),onSnapshot(doc(db,'meta','staff'),s=>{staffRaw=null;if(s.exists()){try{staffRaw=JSON.parse(s.data().json)}catch(e){}}applyStaff(staffRaw);soft()},()=>{})];
 }
 window.addEventListener('online',()=>{online=true;soft()});window.addEventListener('offline',()=>{online=false;soft()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('firebase-messaging-sw.js').catch(()=>{});
