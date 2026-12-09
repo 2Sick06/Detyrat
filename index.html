@@ -637,6 +637,7 @@ async function toggleRec(){
 const S=(title,day,owner,dl,mv,kind)=>({title,day,owner:'Të gjithë',dl,mv:!!mv,kind:kind||null,src:'Rutinë',once:false,done:null,ph:null,cr:ds(new Date())});
 const seedList=()=>[
  ...[0,1,2,3,4,5,6].map(d=>S('Briefing në mëngjes',d,'Store Manager','10:00')),
+ ...[0,1,2,3,4,5,6].map(d=>S('Reading Store & Stock',d,'Store Manager','12:00')),
  S('Weekly results',0,'Store Manager','09:30'),S('Weekly clock',0,'Deputy','09:30'),S('Money mapping',0,'Store Manager','10:30'),
  S('Përgatitja e delivery-t',0,'Third','12:00',1),S('Kontrollo nëse ka General Return',0,'Key Holder','16:00'),S('Pranimi i delivery-t',0,'Key Holder','22:20',1),
  S('Përgatit coin order',1,'Third','14:00'),
