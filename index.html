@@ -370,7 +370,7 @@ function card(t){
  ${t.ov&&t.ov.wk===WK()?`<div class="meta">${esc(t.ov.note)}</div>`:''}${moved?`<div class="meta">Zhvendosur te ${D[t.mvd.day].toLowerCase()}</div>`:''}
  ${subPanel(t)}${extras(t,'tasks')}${t.once?`<button class="ghost" data-act="deltask" data-id="${t.id}">Fshij detyrën</button>`:''}${ab}${mv}</div></div>`;
 }
-const OPT=[['gr','General Return'],['su','Setup']];
+const OPT=[['gr','General Return'],['su','Setup'],['tr','Tara']];
 const dayList=d=>{const a=tasks.filter(t=>inWeek(t)&&ed(t)===d).sort((x,y)=>x.dl.localeCompare(y.dl));
  const have=new Set(a.map(t=>t.kind).filter(Boolean)),op=OPT.filter(([k])=>!have.has(k));
  const bar=op.length?`<div class="meta" style="margin:12px 0 4px">Detyra opsionale për këtë ditë:</div><div class="row" style="gap:6px;flex-wrap:wrap">${op.map(([k,l])=>`<button class="ghost" data-act="addopt" data-d="${d}" data-k="${k}">+ ${l}</button>`).join('')}</div>`:'';
@@ -700,13 +700,13 @@ function histDetail(t,dt){
 function histBody(){
  const today=new Date();today.setHours(0,0,0,0);const tds=ds(today);
  let all=histEntries().filter(x=>x.date<=tds);
- const kindOf=x=>x.t.kind==='su'?'su':x.t.kind==='gr'?'gr':'oth';
+ const kindOf=x=>x.t.kind==='su'?'su':x.t.kind==='gr'?'gr':x.t.kind==='tr'?'tr':'oth';
  if(hF!=='all')all=all.filter(x=>kindOf(x)===hF);
  if(hD)all=all.filter(x=>x.date===hD);
  else if(hP!=='all'){const from=ds(addDays(today,-(+hP)));all=all.filter(x=>x.date>=from)}
  all.sort((a,b)=>b.date.localeCompare(a.date)||(b.at||'').localeCompare(a.at||''));
  const chip=(act,v,l,on)=>`<button class="${on?'btn':'ghost'}" style="margin:0;padding:6px 10px;font-size:13px" data-act="${act}" data-v="${v}">${l}</button>`;
- const f=`<div class="box"><div class="meta" style="margin:0 0 6px">Çfarë</div><div class="row">${[['all','Të gjitha'],['su','Setup'],['gr','General Return'],['oth','Të tjera']].map(([v,l])=>chip('hf',v,l,hF===v)).join('')}</div>
+ const f=`<div class="box"><div class="meta" style="margin:0 0 6px">Çfarë</div><div class="row">${[['all','Të gjitha'],['su','Setup'],['gr','General Return'],['tr','Tara'],['oth','Të tjera']].map(([v,l])=>chip('hf',v,l,hF===v)).join('')}</div>
  <div class="meta" style="margin:12px 0 6px">Kur</div><div class="row">${[['7','7 ditë'],['30','30 ditë'],['90','3 muaj'],['all','Gjithçka']].map(([v,l])=>chip('hp',v,l,!hD&&hP===v)).join('')}</div>
  <div class="row" style="margin-top:10px"><label for="hd" class="meta" style="margin:0">Ose një ditë të caktuar:</label><input id="hd" type="date" max="${tds}" value="${esc(hD)}">${hD?'<button class="lnk" data-act="hclr">Hiq</button>':''}</div></div>`;
  if(!all.length)return f+'<p class="empty">Nuk ka asgjë të ruajtur për këtë zgjedhje.</p>';
