@@ -582,13 +582,17 @@ function snow(on){let e=document.getElementById('snow');if(!on){if(e)e.remove();
  for(let i=0;i<45;i++){const d=document.createElement('i'),w=3+Math.random()*4;d.className='sn';d.style.cssText=`left:${Math.random()*100}%;width:${w}px;height:${w}px;animation-duration:${6+Math.random()*6}s;animation-delay:${-Math.random()*12}s`;e.appendChild(d)}
  document.body.appendChild(e)}
 function render(){
+ render0();
+ if(!unzipped&&!document.getElementById('zip')){document.body.insertAdjacentHTML('beforeend',ZIP);zipper()}
+}
+function render0(){
  snow(!user);
  const a=$('app'),nv=$('nav');
  if(!user){nv.hidden=true;a.innerHTML=`<div class="swt"><header><h1>Detyrat</h1><div class="sub">Vetëm për menaxherët</div></header>${CHARS}
  <div class="box"><div class="grid"><label for="em">Email</label><input id="em" type="email" autocomplete="username" autocapitalize="none">
  <label for="pw">Fjalëkalimi</label><input id="pw" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}">
  <button class="btn" data-act="${mode==='login'?'login':'signup'}">${mode==='login'?'Hyr':'Krijo llogari'}</button>
- <button class="lnk" data-act="mode">${mode==='login'?'Llogari e re?':'Kam llogari, hyr'}</button></div></div></div>${msg?`<p class="err">${esc(msg)}</p>`:''}${unzipped?'':ZIP}`;if(!unzipped)zipper();return}
+ <button class="lnk" data-act="mode">${mode==='login'?'Llogari e re?':'Kam llogari, hyr'}</button></div></div></div>${msg?`<p class="err">${esc(msg)}</p>`:''}`;return}
  if(locked){lockScreen();return}
  if(!loaded){nv.hidden=true;a.innerHTML='<p class="empty">Po ngarkohet…</p>';return}
  if(!prof){nv.hidden=true;a.innerHTML=`<header><h1>Profili</h1><div class="sub">Plotëso një herë</div></header>
