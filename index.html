@@ -545,8 +545,8 @@ function zipper(){
   [`M${50-w} 0L50 ${y}`,`M${50+w} 0L50 ${y}`,`M50 ${y}L50 100`,`M${50-w} 0L50 ${y}`,`M${50+w} 0L50 ${y}`,`M50 ${y}L50 100`].forEach((d,i)=>ps[i].setAttribute('d',d))};
  const finish=()=>{if(z.classList.contains('fin'))return;z.classList.add('fin');L.classList.add('out');Rr.classList.add('out');setTimeout(()=>{unzipped=true;z.remove()},600)};
  const back=()=>{const t0=performance.now(),p0=p,f=t=>{const k=Math.min(1,(t-t0)/250);set(p0*(1-k));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
- sl.onpointerdown=e=>{drag=true;auto=false;sl.setPointerCapture(e.pointerId);e.preventDefault()};
- sl.onpointermove=e=>{if(!drag)return;const r=z.getBoundingClientRect();set(((e.clientY-r.top)/r.height*100-16)/72)};
+ let sy=0,sp=0;sl.onpointerdown=e=>{drag=true;auto=false;sy=e.clientY;sp=p;sl.setPointerCapture(e.pointerId);e.preventDefault()};
+ sl.onpointermove=e=>{if(!drag)return;const r=z.getBoundingClientRect();set(sp+(e.clientY-sy)/(r.height*.72))};
  sl.onpointerup=sl.onpointercancel=()=>{if(!drag)return;drag=false;if(p>0.7)finish();else back()};
  z.querySelector('.zskip').onclick=()=>{auto=false;finish()};
  sl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();finish()}};
