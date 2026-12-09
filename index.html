@@ -138,7 +138,7 @@ const eo=t=>t.ov&&t.ov.wk===WK()?t.ov.owner:t.owner;
 const inWeek=t=>!t.once||t.wk===WK();
 const tasksOn=d=>{const w=WK(d),wd=wdOf(d),s=ds(d);return tasks.filter(t=>t.once?ds(addDays(monOf(t.wk),t.day))===s:(((t.mvd&&t.mvd.wk===w)?t.mvd.day:t.day)===wd&&(!t.cr||s>=t.cr)))};
 const ADMIN='shkodran.a06@gmail.com';
-let user=null,prof=null,tasks=[],inbox=[],sched={},tab='sot',selDay=td(),mode='login',msg='',unsubs=[],unzipped=false,locked=true,pinBuf='',pinStep=0,pinFirst='',pinMsg='',hidAt=0,chat=[],handover=[],showAdd=false,tdraft={t:'',d:'',h:'17:00',o:'Të gjithë',n:''},hdraft='',cdraft='',online=navigator.onLine,members=[],results={},resOff=0,resLabel='',cfg={max:4},loaded=false,subbed=false,unProf=null;
+let user=null,prof=null,tasks=[],inbox=[],sched={},tab='sot',selDay=td(),mode='login',msg='',unsubs=[],unzipped=false,locked=true,pinBuf='',pinStep=0,pinFirst='',pinMsg='',hidAt=0,chat=[],handover=[],showAdd=false,tdraft={t:'',d:'',h:'17:00',o:'Të gjithë',n:''},hdraft='',cdraft='',online=navigator.onLine,members=[],results={},resOff=0,resLabel='',cfg={max:4},staffRaw=null,loaded=false,subbed=false,unProf=null;
 let chatSeen=(()=>{try{return localStorage.getItem('chatSeen')||''}catch(e){return ''}})();if(!chatSeen){chatSeen=new Date().toISOString();try{localStorage.setItem('chatSeen',chatSeen)}catch(e){}}
 const isAdmin=()=>!!(user&&user.email&&user.email.toLowerCase()===ADMIN);
 const isOK=()=>isAdmin()||!!(prof&&prof.status==='approved');
@@ -191,9 +191,9 @@ function whoPanel(t){
   return`<div class="sdr" style="display:block"><b>${l}</b>: <span class="meta">${ids.length?ids.map(e=>esc(EMPN[e][1])).join(', '):'—'}</span> <button class="ghost" data-act="whoopen" data-id="${t.id}" data-k="${k}">${op?'▾ Mbyll':'▸ Kush e bëri'}</button>${op?`<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0 0">${pool.map(x=>`<button class="ghost" style="${sel[x[0]]?'background:var(--ink);color:var(--bg)':''}" data-act="whotg" data-id="${t.id}" data-k="${k}" data-e="${x[0]}">${sel[x[0]]?'✓ ':''}${esc(x[1])}</button>`).join('')}</div>`:''}</div>`}).join('');
  return`<div class="sdp"><div class="sdr"><b>Employees</b><select class="who" data-id="${t.id}" data-f="kh">${opts.map(([v,l])=>`<option value="${v}"${wh.kh===v?' selected':''}>${l}</option>`).join('')}</select></div>${rows}</div>`}
 function subPanel(t){const b=subPanel0(t);return b?b+whoPanel(t):''}
-const EMP=[['jehone','Jehonë A.','Jehonë Abdullahu'],['albiane','Albianë S.','Albianë Shala'],['altin','Altin I.','Altin Isufi'],['donjeta','Donjeta B.','Donjeta Bajra'],['edonisa','Edonisa I.','Edonisa Ismajli'],['ermira','Ermira S.','Ermira Shala'],['ermire','Ermirë M.','Ermirë Mustafa'],['jonida','Jonida R.','Jonida Rexhepi Hajrizi'],['njomza','Njomza B.','Njomza Berisha'],['rinord','Rinord K.','Rinord Kadriu'],['shkodran','Shkodran B.','Shkodran Baliu']];
-const GRP=[['Store Manager',['jehone']],['Deputy Manager',['albiane']],['Sales Assistant / Cashier',['altin','donjeta','edonisa','ermira','ermire','jonida','njomza','rinord']],['Third Responsible',['shkodran']]];
-const EMPN=Object.fromEntries(EMP.map(x=>[x[0],x]));
+let EMP=[],MGRP=0;
+let GRP=[['Store Manager',[]],['Deputy Manager',[]],['Sales Assistant / Cashier',[]],['Third Responsible',[]]];
+let EMPN={};const SM=()=>(GRP[0][1][0]||'_sm'),DM=()=>(GRP[1][1][0]||'_dm');
 let oWk=ds(addDays(new Date(),-wdOf(new Date()))),oDay=null,oEdit=null;
 const oData=()=>((sched.orar||{})[oWk])||{};
 const oGet=(e,d)=>(oData()[e]||{})[d]||'';
@@ -231,7 +231,7 @@ function orarBody(){const a=pd(oWk),b=addDays(a,6);
 function oSet(val){if(!oEdit)return;const{e,d}=oEdit;W(setDoc(doc(db,'meta','schedule'),{orar:{[oWk]:{[e]:{[d]:val===null?deleteField():val}}}},{merge:true}));oEdit=null;render()}
 // ===== Orari: gjenerimi automatik i javës =====
 let oGenOpen=false,oUndo=null,oNote='';
-const MGR=['jehone','albiane','shkodran'],BUSYD=[1,4,5,6];
+let MGR=[];const BUSYD=[1,4,5,6];
 const oCfg=()=>{const c=sched.cfg||{};return{kh:c.kh||'',deliv:Array.isArray(c.deliv)?c.deliv:[1,4],close:c.close||'22:30',all8:c.all8||'auto',fix:c.fix||'yes'}};
 const oClose=c=>c.close==='24:00'?24:c.close==='23:00'?23:22.5;
 const oEnd=c=>{const k=oClose(c);return k>22.5?k:22};
@@ -246,9 +246,9 @@ function oPlan(mode){
  const isOff=v=>v==='F'||v.startsWith('A:'),val=(e,d)=>((old[e]||{})[d])||'';
  const res={};
  EMP.forEach(x=>{res[x[0]]={};for(let d=0;d<7;d++){const v=val(x[0],d);if(v&&(mode==='fill'||isOff(v)))res[x[0]][d]=v}});
- const must={jehone:{},albiane:{}};
+ const must={[SM()]:{},[DM()]:{}};
  if(c.fix!=='no'){
-  const PAT={jehone:{0:'W',1:'10:30-18:30',3:'F',6:'F'},albiane:{0:'W',2:'F',4:'10:30-18:30',5:'F'}};
+  const PAT={[SM()]:{0:'W',1:'10:30-18:30',3:'F',6:'F'},[DM()]:{0:'W',2:'F',4:'10:30-18:30',5:'F'}};
   Object.keys(PAT).forEach(e=>{let offs=0;for(let d=0;d<7;d++){const v=res[e][d];if(v&&isOff(v))offs++}
    Object.keys(PAT[e]).forEach(d=>{const p=PAT[e][d];if(p==='W'){must[e][d]=true;return}if(res[e][d])return;if(p==='F'){if(offs>=2)return;offs++}res[e][d]=p})})}
  const offCnt=Array(7).fill(0),mOff=Array(7).fill(0);
@@ -262,7 +262,7 @@ function oPlan(mode){
    if(d>=5&&mOff[d]>=1)return Infinity;
    const cO=x=>{const v=x===e?'F':res[x][d];if(!v)return true;const p=pSh(v);return !!p&&p[0]<=9},cC=x=>{const v=x===e?'F':res[x][d];if(!v)return true;const p=pSh(v);return !!p&&p[1]>=oEnd(c)};
    if(!mg.some(o=>cO(o)&&mg.some(q=>q!==o&&cC(q))))return Infinity;
-   if((e==='jehone'&&res.albiane[d]==='F')||(e==='albiane'&&res.jehone[d]==='F'))return Infinity}
+   if((e===SM()&&(res[DM()]||{})[d]==='F')||(e===DM()&&(res[SM()]||{})[d]==='F'))return Infinity}
   let k=offCnt[d]*3+(BUSYD.includes(d)?5:0)+(c.deliv.includes(d)?4:0)+(d>=5?2:0)+((d*7+idx+rot)%7)*0.01;
   if(d>0&&res[e][d-1]&&isOff(res[e][d-1]))k-=1;
   if(d<6&&res[e][d+1]&&isOff(res[e][d+1]))k-=1;
@@ -289,7 +289,7 @@ function oPlan(mode){
   const give=(e,t)=>{res[e][d]=oHH(t[0])+'-'+oHH(t[1]);add(t[0],t[1]);pool=pool.filter(x=>x!==e)};
   const hasM=f=>mg.some(e=>{const p=pSh(res[e][d]);return p&&f(p)});
   const morn=hasM(p=>p[0]<=9&&p[1]>9),eve=hasM(p=>p[0]<=end-0.5&&p[1]>=end);
-  const av=mg.filter(e=>pool.includes(e)),f2=av.filter(e=>e==='jehone'||e==='albiane'),rest=av.filter(e=>!f2.includes(e));
+  const av=mg.filter(e=>pool.includes(e)),f2=av.filter(e=>e===SM()||e===DM()),rest=av.filter(e=>!f2.includes(e));
   const ord=[...((d+rot)%2?f2.slice().reverse():f2),...rest];
   if(!morn&&!eve){let done=false;
    for(const m of ord){if(done)break;for(const q of ord){if(q!==m&&okT(m,T8[0])&&okT(q,T8[2])){give(m,T8[0]);give(q,T8[2]);ord.splice(0,ord.length,...ord.filter(x=>x!==m&&x!==q));done=true;break}}}}
@@ -330,8 +330,8 @@ function oCheck(){
   EMP.forEach(x=>{const p=pSh(v(x[0],d));if(p){any=true;for(let s=Math.round(p[0]*2);s<Math.round(p[1]*2)&&s<48;s++){cov[s]++;if(mg.includes(x[0]))mc[s]++}}});
   if(!any){out.push(nm+': pa turne');continue}
   EMP.forEach(x=>{const e=x[0],p=pSh(v(e,d));if(!p)return;const pv=d>0?oGet(e,d-1):((((sched.orar||{})[ds(addDays(pd(oWk),-7))]||{})[e]||{})[6]||''),q=pSh(pv);if(q&&p[0]<q[1]-12-1e-9)out.push(nm+': '+x[1]+' pa 12 orë pushim')});
-  if(c.fix!=='no'&&d===0)['jehone','albiane'].forEach(e=>{const w=v(e,0);if(!pSh(w)&&!w.startsWith('A:'))out.push(nm+': '+EMPN[e][1]+' duhet të punojë (e hënë e detyrueshme)')});
-  if(v('jehone',d)==='F'&&v('albiane',d)==='F')out.push(nm+': Store dhe Deputy të dy Free');
+  if(c.fix!=='no'&&d===0)[SM(),DM()].forEach(e=>{const w=v(e,0);if(!pSh(w)&&!w.startsWith('A:'))out.push(nm+': '+EMPN[e][1]+' duhet të punojë (e hënë e detyrueshme)')});
+  if(v(SM(),d)==='F'&&v(DM(),d)==='F')out.push(nm+': Store dhe Deputy të dy Free');
   if(d>=5){const n=mg.filter(e=>v(e,d)==='F').length;if(n>=2)out.push(nm+': '+n+' menaxherë Free në vikend')}
   if(!mc[18])out.push(nm+': nuk ka menaxher paradite');
   if(!mc[Math.round(end*2)-1])out.push(nm+': nuk ka menaxher pasdite');
@@ -528,7 +528,7 @@ function sendChat(){const i=$('cm');if(!i)return;const text=(i.value||'').trim()
 function adminBody(){
  const pend=members.filter(m=>m.status==='pending'),act=members.filter(m=>m.status==='approved'||(m.email||'').toLowerCase()===ADMIN),rej=members.filter(m=>m.status==='rejected');
  const row=(m,b)=>`<div class="box"><strong>${esc(m.name)}</strong> <span class="pill">${esc(m.role)}</span><div class="meta">${esc(m.email)}</div><div>${b}</div></div>`;
- return`${routineBox()}<div class="box"><b>Numri maksimal i përdoruesve</b><div class="row" style="margin-top:8px"><input id="mx" type="number" min="1" max="20" style="width:80px" value="${cfg.max}"><span class="meta">Aktivë: ${act.length} nga ${cfg.max}</span></div></div>
+ return`${routineBox()}<div class="box"><b>Stafi (emrat ruhen vetëm në Firebase)</b><div class="meta">JSON: {"emp":[["id","Emri M.","Emri Mbiemri"]],"grp":[["Store Manager",["id"]],["Deputy Manager",["id"]],["Sales Assistant / Cashier",["id","id"]],["Third Responsible",["id"]]],"mgr":["id","id","id"]}</div><textarea id="stf" rows="8" style="width:100%;margin-top:8px;font-size:12px">${esc(staffRaw?JSON.stringify(staffRaw):'')}</textarea><button class="btn" data-act="savestaff" style="margin-top:8px">Ruaj stafin</button></div><div class="box"><b>Numri maksimal i përdoruesve</b><div class="row" style="margin-top:8px"><input id="mx" type="number" min="1" max="20" style="width:80px" value="${cfg.max}"><span class="meta">Aktivë: ${act.length} nga ${cfg.max}</span></div></div>
  <h2>Kërkesa në pritje (${pend.length})</h2>${pend.length?pend.map(m=>row(m,`<button class="btn" data-act="appr" data-id="${m.id}">Prano</button> <button class="ghost" data-act="rej" data-id="${m.id}">Refuzo</button>`)).join(''):'<div class="empty">Nuk ka kërkesa.</div>'}
  <h2>Të pranuarit</h2>${act.map(m=>row(m,(m.email||'').toLowerCase()===ADMIN?'<span class="meta">Admin (ti)</span>':`<button class="ghost" data-act="revoke" data-id="${m.id}">Hiq qasjen</button>`)).join('')||'<div class="empty">Askush ende.</div>'}
  ${rej.length?`<h2>Të refuzuarit (${rej.length})</h2>${rej.map(m=>row(m,`<button class="ghost" data-act="appr" data-id="${m.id}">Prano përsëri</button>`)).join('')}`:''}`;
@@ -597,7 +597,7 @@ function render(){
  if(locked){lockScreen();return}
  if(!loaded){nv.hidden=true;a.innerHTML='<p class="empty">Po ngarkohet…</p>';return}
  if(!prof){nv.hidden=true;a.innerHTML=`<header><h1>Profili</h1><div class="sub">Plotëso një herë</div></header>
- <div class="box"><div class="grid"><label for="pn">Emri yt</label><input id="pn" placeholder="p.sh. Shkodran"><label for="pr">Roli</label>
+ <div class="box"><div class="grid"><label for="pn">Emri yt</label><input id="pn" placeholder="Emri yt"><label for="pr">Roli</label>
  <select id="pr">${R.map(r=>`<option>${r}</option>`).join('')}</select><button class="btn" data-act="saveprof">Ruaj</button></div></div>${msg?`<p class="err">${esc(msg)}</p>`:''}`;return}
  if(!isOK()){const rj=prof.status==='rejected';nv.hidden=true;a.innerHTML=`<header><h1>${rj?'Qasja nuk u miratua':'Kërkesa u dërgua'}</h1><div class="sub">${rj?'Administratori nuk e miratoi këtë llogari.':'Po pret miratimin nga administratori. Faqja hapet vetë kur të pranohesh.'}</div></header>${CHARS}<div class="box"><div class="meta">${esc(prof.name)} · ${esc(prof.role)}</div><button class="lnk" data-act="logout">Dil</button></div>`;return}
  nv.hidden=false;const na=$('navAdmin');na.hidden=!isAdmin();const pc=members.filter(m=>m.status==='pending').length;na.innerHTML='<span>⚙️</span>Admin'+(pc?' ('+pc+')':'');const un=chat.filter(m=>m.uid!==user.uid&&m.at>chatSeen).length;$('navChat').innerHTML='<span>💬</span>Chat'+(un&&tab!=='chat'?' <b class="dot">●</b>':'');
@@ -829,6 +829,7 @@ $('app').onclick=e=>{
    W(addDoc(collection(db,'tasks'),{title,day:wdOf(pd($('d'+id).value||ds(new Date()))),dt:$('d'+id).value||ds(new Date()),owner:$('o'+id).value,src:n.src,dl:$('h'+id).value||'17:00',once:true,wk:WK(pd($('d'+id).value||ds(new Date()))),done:null,ph:n.ph||null,vc:n.vc||null,nt:n.nt||'',lk:n.lk||'',mv:false}));
    if(b.dataset.keep)W(updateDoc(doc(db,'inbox',id),{title:''}));else W(deleteDoc(doc(db,'inbox',id)))}
   else if(act==='appr'){const n=members.filter(m=>m.status==='approved'||(m.email||'').toLowerCase()===ADMIN).length;if(n>=cfg.max){msg='Ke arritur kufirin prej '+cfg.max+' përdoruesish. Rrite numrin maksimal ose hiq dikë.';render();return}await updateDoc(doc(db,'users',id),{status:'approved'})}
+  else if(act==='savestaff'){let j;try{j=JSON.parse($('stf').value)}catch(e){msg='JSON i pavlefshëm.';render();return}if(!j||!Array.isArray(j.emp)||!Array.isArray(j.grp)||!Array.isArray(j.mgr)){msg='Mungon emp, grp ose mgr.';render();return}await setDoc(doc(db,'meta','staff'),j);msg='Stafi u ruajt.';render()}
   else if(act==='rej'){await updateDoc(doc(db,'users',id),{status:'rejected'})}
   else if(act==='revoke'){if(!confirm('Të hiqet qasja?'))return;await updateDoc(doc(db,'users',id),{status:'rejected'})}
   else if(act==='push'){
@@ -860,11 +861,12 @@ $('app').onchange=e=>{
  else if(el.id==='np'&&el.files[0])run(async()=>{draft.ph=await shrink(el.files[0]);render()});
  else if(el.dataset.mv!==undefined&&el.value!=='')run(()=>{const t=tasks.find(x=>x.id===el.dataset.mv),d=+el.value;return updateDoc(doc(db,'tasks',el.dataset.mv),t&&t.once?{day:d,dt:ds(addDays(monOf(t.wk),d))}:{mvd:{wk:WK(),day:d}})});
 };
+function applyStaff(d){const e=(d&&Array.isArray(d.emp))?d.emp:[];EMP=e;EMPN=Object.fromEntries(e.map(x=>[x[0],x]));const g=(d&&Array.isArray(d.grp))?d.grp:null;if(g&&g.length>=4)GRP=g;MGR=(d&&Array.isArray(d.mgr))?d.mgr:[]}
 function sub(){
  unsubs.forEach(f=>f());subbed=true;
  unsubs=[onSnapshot(query(collection(db,'chat'),orderBy('at','desc'),limit(100)),s=>{chat=s.docs.map(d=>({id:d.id,...d.data()})).reverse();if(tab==='chat')updateChat();else soft()},()=>{}),onSnapshot(query(collection(db,'handover'),orderBy('at','desc'),limit(20)),s=>{handover=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{}),onSnapshot(collection(db,'results'),s=>{results={};s.docs.forEach(d=>{results[d.id]=d.data()});soft()},()=>{}),onSnapshot(collection(db,'config'),s=>{const d=s.docs.find(x=>x.id==='settings');cfg={max:d&&d.data().max||4};soft()},()=>{}),...(isAdmin()?[onSnapshot(collection(db,'users'),s=>{members=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{})]:[]),onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));soft()}),
  onSnapshot(collection(db,'inbox'),s=>{inbox=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||'').localeCompare(a.at||''));soft()}),
- onSnapshot(doc(db,'meta','schedule'),s=>{sched=s.exists()?s.data():{};soft()})];
+ onSnapshot(doc(db,'meta','schedule'),s=>{sched=s.exists()?s.data():{};soft()}),onSnapshot(doc(db,'meta','staff'),s=>{staffRaw=s.exists()?s.data():null;applyStaff(staffRaw);soft()},()=>{})];
 }
 window.addEventListener('online',()=>{online=true;soft()});window.addEventListener('offline',()=>{online=false;soft()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('firebase-messaging-sw.js').catch(()=>{});
