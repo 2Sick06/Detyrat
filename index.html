@@ -64,10 +64,9 @@ audio{width:100%;margin-top:8px}
 .zl.out{transform:translateX(-110%)}.zr.out{transform:translateX(110%)}
 .zt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.zip.fin .zt,.zip.fin .zs,.zip.fin .ztxt,.zip.fin .zskip,.zip.fin .zhead,.zip.fin .zhand,.zip.fin .zhand2{opacity:0;transition:opacity .3s}
 .zs{position:absolute;left:50%;top:16%;width:40px;height:58px;margin-left:-20px;margin-top:-12px;border-radius:10px;border:0;background:linear-gradient(135deg,#f6e2a0,#c1932f 60%,#9a7220);box-shadow:0 4px 10px rgba(0,0,0,.5);touch-action:none;cursor:grab;z-index:3}
-.zs::after{content:"";position:absolute;left:8px;top:48px;width:24px;height:46px;border-radius:12px;background:linear-gradient(135deg,#f6e2a0,#c1932f 60%,#9a7220);box-shadow:0 4px 8px rgba(0,0,0,.45);-webkit-mask:radial-gradient(circle at 50% 70%,transparent 5px,#000 6px);mask:radial-gradient(circle at 50% 70%,transparent 5px,#000 6px)}
+.zs::after{content:"MNG";position:absolute;left:5px;top:50px;width:30px;height:74px;border-radius:7px 7px 16px 16px;background:linear-gradient(135deg,#f6e2a0,#c1932f 60%,#9a7220);box-shadow:0 4px 8px rgba(0,0,0,.45);color:#3a2a08;font:800 15px system-ui,sans-serif;letter-spacing:3px;writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 .ztxt{position:absolute;top:24%;left:0;right:0;text-align:center;color:#fff;font:700 18px system-ui,sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
 .zskip{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:8px 18px;font:600 14px system-ui,sans-serif;z-index:12;cursor:pointer}
-.zhead{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);width:130px;margin-left:-65px;z-index:2;pointer-events:none}.zhand2{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;z-index:5;pointer-events:none;transform:scaleX(-1)}.zhand{position:absolute;left:50%;width:46px;height:46px;margin-left:-14px;margin-top:-4px;z-index:5;pointer-events:none}
 .swt{margin:8px 10px;border-radius:20px;border:6px solid #8e2c3a;padding:4px 0 14px;background:#b23a48 repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 7px)}.swt header h1{color:#fff}.swt header .sub{color:#fbe3e6}
 .sn{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.9;box-shadow:0 0 3px 1px rgba(70,100,170,.55);animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh) translateX(20px)}}
@@ -535,17 +534,14 @@ function adminBody(){
 }
 const ZIP=`<div id="zip" class="zip" role="dialog" aria-label="Tërhiq zinxhirin për të hyrë"><div class="zh zl"></div><div class="zh zr"></div>
 <svg class="zt" viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none"><path class="zp" stroke="#0b1530" stroke-width="11" vector-effect="non-scaling-stroke"/><path class="zp" stroke="#0b1530" stroke-width="11" vector-effect="non-scaling-stroke"/><path class="zp" stroke="#0b1530" stroke-width="11" vector-effect="non-scaling-stroke"/>
-<path class="zp" stroke="#e7c766" stroke-width="6" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/><path class="zp" stroke="#e7c766" stroke-width="6" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/><path class="zp" stroke="#e7c766" stroke-width="6" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/><path class="zarm" stroke="#1f2430" stroke-width="20" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path class="zarm2" stroke="#1f2430" stroke-width="20" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g></svg>
-<svg class="zhead" viewBox="0 0 130 100"><rect x="55" y="62" width="20" height="24" rx="8" fill="#f2c29b"/><path d="M14 100L46 76 65 92 84 76 116 100Z" fill="#26407a" stroke="#0b1530" stroke-width="2"/><circle cx="65" cy="42" r="26" fill="#f2c29b"/><circle cx="56" cy="49" r="2.8" fill="#2b2118"/><circle cx="74" cy="49" r="2.8" fill="#2b2118"/><path d="M57 57Q65 64 73 57" fill="none" stroke="#2b2118" stroke-width="2.5" stroke-linecap="round"/><path d="M37 38C37 6 93 6 93 38Z" fill="#1f2430"/><text x="65" y="29" text-anchor="middle" style="font:700 10px system-ui,sans-serif;fill:#fff">MNG</text><rect x="33" y="34" width="64" height="8" rx="4" fill="#11141c"/><circle cx="65" cy="10" r="3" fill="#3b4252"/></svg>
-<svg class="zhand" viewBox="0 0 46 46"><rect x="8" y="10" width="28" height="26" rx="10" fill="#f2c29b"/><path d="M15 14v10M21 14v10M27 14v10" stroke="#c99a73" stroke-width="2" stroke-linecap="round"/><rect x="2" y="16" width="14" height="9" rx="4.5" fill="#f2c29b"/></svg>
-<svg class="zhand2" viewBox="0 0 46 46"><rect x="8" y="10" width="28" height="26" rx="10" fill="#f2c29b"/><path d="M15 14v10M21 14v10M27 14v10" stroke="#c99a73" stroke-width="2" stroke-linecap="round"/><rect x="2" y="16" width="14" height="9" rx="4.5" fill="#f2c29b"/></svg>
-<div class="ztxt">Po e hap jakën…</div><button class="zs" aria-label="Hap zinxhirin"></button><button class="zskip" type="button">Kalo</button></div>`;
+<path class="zp" stroke="#e7c766" stroke-width="6" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/><path class="zp" stroke="#e7c766" stroke-width="6" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/><path class="zp" stroke="#e7c766" stroke-width="6" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/></g></svg>
+<div class="ztxt">Terhiqe zinxhirin poshtë ↓</div><button class="zs" aria-label="Hap zinxhirin"></button><button class="zskip" type="button">Kalo</button></div>`;
 function zipper(){
  const z=document.getElementById('zip');if(!z)return;
- const L=z.querySelector('.zl'),Rr=z.querySelector('.zr'),sl=z.querySelector('.zs'),ps=z.querySelectorAll('.zp'),arm=z.querySelector('.zarm'),hd=z.querySelector('.zhand'),h2=z.querySelector('.zhand2'),arm2=z.querySelector('.zarm2');let p=0,drag=false,auto=true;
+ const L=z.querySelector('.zl'),Rr=z.querySelector('.zr'),sl=z.querySelector('.zs'),ps=z.querySelectorAll('.zp');let p=0,drag=false,auto=true;
  const set=v=>{p=Math.max(0,Math.min(1,v));const w=46*Math.min(1,p*2.2),y=16+p*72;
   L.style.clipPath=`polygon(0 0,${50-w}% 0,50.2% ${y}%,50.2% 100%,0 100%)`;Rr.style.clipPath=`polygon(${50+w}% 0,100% 0,100% 100%,49.8% 100%,49.8% ${y}%)`;
-  sl.style.top=y+'%';hd.style.top=y+'%';{const Y=Math.min(45,y*.9),X=(50-w)+w*(Y/y);h2.style.left=X+'%';h2.style.top=Y+'%';arm2.setAttribute('d',`M26 13L${X} ${Y}`)}arm.setAttribute('d',`M74 13L52.5 ${y+3}`);z.querySelector('.ztxt').style.opacity=Math.max(0,1-p*3);
+  sl.style.top=y+'%';z.querySelector('.ztxt').style.opacity=Math.max(0,1-p*3);
   [`M${50-w} 0L50 ${y}`,`M${50+w} 0L50 ${y}`,`M50 ${y}L50 100`,`M${50-w} 0L50 ${y}`,`M${50+w} 0L50 ${y}`,`M50 ${y}L50 100`].forEach((d,i)=>ps[i].setAttribute('d',d))};
  const finish=()=>{if(z.classList.contains('fin'))return;z.classList.add('fin');L.classList.add('out');Rr.classList.add('out');setTimeout(()=>{unzipped=true;z.remove()},600)};
  const back=()=>{const t0=performance.now(),p0=p,f=t=>{const k=Math.min(1,(t-t0)/250);set(p0*(1-k));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
@@ -555,7 +551,6 @@ function zipper(){
  z.querySelector('.zskip').onclick=()=>{auto=false;finish()};
  sl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();finish()}};
  set(0);
- const t0=performance.now()+900,f=t=>{if(!auto||drag)return;const k=Math.min(1,Math.max(0,(t-t0)/3200));set(k*k*(3-2*k)*.9);if(k<1)requestAnimationFrame(f);else finish()};requestAnimationFrame(f);
 }
 const PK='mng_pin',FK='mng_fid';
 const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('mng'+x)))].map(v=>v.toString(16).padStart(2,'0')).join('');
