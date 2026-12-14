@@ -657,6 +657,7 @@ function saleBody(){
  <div style="margin-top:12px;height:12px;background:var(--line);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--ok)"></div></div>
  <div class="meta" style="margin-top:6px">${dn} nga ${L.length} detyra të kryera (${pc}%)</div></div>`;
  if(!L.length||SALE_PLAN.some(p=>!L.some(t=>t.sk===p[1])))h+=`<div class="box"><div class="meta" style="margin-bottom:8px">${L.length?'Mungojnë disa detyra nga plani.':'Plani i Sale nuk është shtuar ende.'}</div><button class="btn" data-act="saleseed">${L.length?'Shto detyrat që mungojnë':'Shto planin e Sale (14–26.12)'}</button></div>`;
+ if(L.length)h+=`<div class="box"><button class="ghost" style="margin:0" data-act="salenotify">🔔 Njofto ekipin për Sale</button></div>`;
  const days=[...new Set(L.map(t=>t.dt))];
  days.forEach(d=>{const a=L.filter(t=>t.dt===d),all=a.every(isDone),dd=pd(d),isT=d===td0;
   h+=`<h2>${all?'✅ ':isT?'📍 ':''}${D[wdOf(dd)]} · ${String(dd.getDate()).padStart(2,'0')}.${String(dd.getMonth()+1).padStart(2,'0')}${isT?' · sot':''}</h2>${a.map(card).join('')}`});
@@ -665,7 +666,8 @@ async function saleSeed(){
  const have=new Set(saleTasks().map(t=>t.sk)),bt=writeBatch(db);let n=0;
  for(const[dt,sk,title,dl]of SALE_PLAN){if(have.has(sk))continue;
   bt.set(doc(collection(db,'tasks')),{title,day:wdOf(pd(dt)),dt,owner:'Të gjithë',src:'Sale',dl,once:true,wk:WK(pd(dt)),done:null,ph:null,vc:null,nt:'',lk:'',mv:false,sale:true,sk,by:prof.name});n++}
- if(n)await bt.commit();render()}
+ if(n){await bt.commit();saleNotify()}render()}
+function saleNotify(){W(addDoc(collection(db,'chat'),{text:'🏷️ Detyrat e Sale u hapën! Plani i pregatitjes (14–26.12) është gati. Shkoni te Sot → Hap planin e Sale.',by:prof.name,role:prof.role,uid:user.uid,at:new Date().toISOString()}))}
 /* ===== END SALE PLAN ===== */
 function schedInfo(){
  if(!sched.until)return'<div class="meta">Zgjidh datën deri kur është i kryer orari.</div>';
@@ -856,6 +858,7 @@ $('app').onclick=e=>{
   else if(act==='gosale'){tab='sale';window.scrollTo(0,0);render()}
   else if(act==='saleback'){tab='sot';render()}
   else if(act==='saleseed'){await saleSeed()}
+  else if(act==='salenotify'){if(!confirm('Të dërgohet njoftimi te të gjithë menaxherët?'))return;saleNotify();alert('Njoftimi u dërgua.')}
   else if(act==='seed'){const bt=writeBatch(db);seedList().forEach(t=>bt.set(doc(collection(db,'tasks')),t));await bt.commit()}
   else if(act==='done'){const t=tasks.find(x=>x.id===id),w=WK(),k='hist.'+hk(w);
    if(isDone(t)){pickDone=null;W(updateDoc(doc(db,'tasks',id),{[k]:deleteField(),done:null}))}
