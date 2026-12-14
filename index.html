@@ -604,7 +604,7 @@ function render0(){
  nv.hidden=false;const na=$('navAdmin');na.hidden=!isAdmin();const pc=members.filter(m=>m.status==='pending').length;na.innerHTML='<span>⚙️</span>Admin'+(pc?' ('+pc+')':'');const un=chat.filter(m=>m.uid!==user.uid&&m.at>chatSeen).length;$('navChat').innerHTML='<span>💬</span>Chat'+(un&&tab!=='chat'?' <b class="dot">●</b>':'');
  if(tab==='admin'&&!isAdmin())tab='sot';
  nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- const head=`${online?'':'<div class="off">Pa internet · ndryshimet ruhen dhe dërgohen kur kthehet interneti</div>'}<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':tab==='res'?'Rezultatet':tab==='chat'?'Chat':tab==='orar'?'Orari':tab==='hist'?'Historiku':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})} · v4</div>
+ const head=`${online?'':'<div class="off">Pa internet · ndryshimet ruhen dhe dërgohen kur kthehet interneti</div>'}<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':tab==='res'?'Rezultatet':tab==='chat'?'Chat':tab==='orar'?'Orari':tab==='hist'?'Historiku':tab==='sale'?'🏷️ Sale':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})} · v4</div>
  <div class="me">${esc(prof.name)} · ${esc(prof.role)} <button class="lnk" data-act="logout">Dil</button>${pushOn()?'<span class="pill ok">🔔 Njoftimet aktive</span>':'<button class="ghost" style="margin:0" data-act="push">Aktivizo njoftimet</button>'}</div></header>`;
  let body='';
  if(tab==='sot'){
@@ -612,14 +612,61 @@ function render0(){
   body=`<div class="box bell"><b>Njoftimi i 09:00</b>Të dashur menaxherë, kontrolloni orarin e sotëm dhe shikoni deri në cilën datë është i kryer orari.
   <div class="row" style="margin-top:10px"><label for="wk">Orari i kryer deri më:</label><input id="wk" type="date" value="${esc(sched.until||'')}"></div>
   ${schedInfo()}</div>
-  ${handoverBox()}${addTaskBox()}
+  ${saleBanner()}${handoverBox()}${addTaskBox()}
   ${tasks.length?'':`<div class="box"><div class="meta" style="margin-bottom:8px">Nuk ka ende detyra.</div><button class="btn" data-act="seed">Shto detyrat javore standarde</button></div>`}
   ${late.length?`<h2>Të vonuara</h2>${late.map(card).join('')}`:''}<h2>Sot</h2>${dayList(td())}`;
- }else if(tab==='inbox')body=inboxBody();else if(tab==='admin'&&isAdmin())body=adminBody();else if(tab==='res')body=resBody();else if(tab==='chat')body=chatBody();else if(tab==='orar')body=orarBody();else if(tab==='hist')body=histBody();else body=calBody();
+ }else if(tab==='inbox')body=inboxBody();else if(tab==='admin'&&isAdmin())body=adminBody();else if(tab==='res')body=resBody();else if(tab==='chat')body=chatBody();else if(tab==='orar')body=orarBody();else if(tab==='hist')body=histBody();else if(tab==='sale')body=saleBody();else body=calBody();
  a.innerHTML=head+body+(msg?`<p class="err">${esc(msg)}</p>`:'');
  if(tab==='res')updateTotals();
  if(tab==='chat'){chatSeen=new Date().toISOString();try{localStorage.setItem('chatSeen',chatSeen)}catch(e){}window.scrollTo(0,document.body.scrollHeight)}
 }
+
+/* ===== SALE PLAN ===== */
+const SALE_Y=2026,SALE_START='2026-12-26',SALE_END='2026-12-27';
+const SALE_PLAN=[
+ ['2026-12-14','s14a','Stockroom organisation (cleanliness, reading, location) + Check devices','19:00'],
+ ['2026-12-15','s15a','DEVO','19:00'],
+ ['2026-12-16','s16a','SRA baskets','19:00'],
+ ['2026-12-17','s17a','CRO baskets','19:00'],
+ ['2026-12-18','s18a','DEVO','19:00'],
+ ['2026-12-19','s19a','Focus on sales','19:00'],
+ ['2026-12-20','s20a','Focus on sales','19:00'],
+ ['2026-12-21','s21a','SRA coordination clothes + shoes','19:00'],
+ ['2026-12-22','s22a','CRO coordination clothes + shoes','19:00'],
+ ['2026-12-23','s23a','ACC','19:00'],
+ ['2026-12-23','s23b','Green + Plan B baskets','19:00'],
+ ['2026-12-24','s24a','Final stockroom organisation (cleanliness, reading, location)','19:00'],
+ ['2026-12-25','s25a','Prepare all sale material','19:00'],
+ ['2026-12-26','s26a','SALE STARTS · Check the prices and video screens','09:00'],
+ ['2026-12-26','s26b','SINT picking before opening','09:00']
+];
+const saleTasks=()=>tasks.filter(t=>t.sale).sort((x,y)=>(x.dt+x.dl).localeCompare(y.dt+y.dl));
+function saleDaysLeft(){const t0=new Date();t0.setHours(0,0,0,0);return Math.round((pd(SALE_START)-t0)/864e5)}
+function saleBanner(){
+ if(ds(new Date())>SALE_END)return'';
+ const n=saleDaysLeft(),L=saleTasks(),dn=L.filter(isDone).length,c=n<=2?'bad':n<=5?'wait':'ok';
+ return`<div class="box bell"><b>🏷️ Pregatitja për Sale</b>
+ <div class="meta" style="margin-top:6px"><span class="pill ${c}">${n>0?n+' ditë deri te Sale (26.12)':n===0?'Sale fillon sot':'Sale ka filluar'}</span>${L.length?dn+' / '+L.length+' detyra të kryera':'Plani nuk është shtuar ende'}</div>
+ <button class="btn" style="margin-top:10px" data-act="gosale">Hap planin e Sale</button></div>`}
+function saleBody(){
+ const n=saleDaysLeft(),L=saleTasks(),dn=L.filter(isDone).length,pc=L.length?Math.round(dn*100/L.length):0,td0=ds(new Date());
+ const c=n<=2?'bad':n<=5?'wait':'ok';
+ let h=`<div class="box"><button class="lnk" data-act="saleback">← Kthehu te Sot</button>
+ <div style="font-size:42px;font-weight:800;line-height:1.1;margin-top:6px">${n>0?n:'0'}<span style="font-size:16px;font-weight:600"> ${n===1?'ditë':'ditë'} deri te Sale</span></div>
+ <div class="meta"><span class="pill ${c}">${n>0?'Sale fillon më 26.12':n===0?'Sale fillon SOT':'Sale ka filluar'}</span></div>
+ <div style="margin-top:12px;height:12px;background:var(--line);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--ok)"></div></div>
+ <div class="meta" style="margin-top:6px">${dn} nga ${L.length} detyra të kryera (${pc}%)</div></div>`;
+ if(!L.length||SALE_PLAN.some(p=>!L.some(t=>t.sk===p[1])))h+=`<div class="box"><div class="meta" style="margin-bottom:8px">${L.length?'Mungojnë disa detyra nga plani.':'Plani i Sale nuk është shtuar ende.'}</div><button class="btn" data-act="saleseed">${L.length?'Shto detyrat që mungojnë':'Shto planin e Sale (14–26.12)'}</button></div>`;
+ const days=[...new Set(L.map(t=>t.dt))];
+ days.forEach(d=>{const a=L.filter(t=>t.dt===d),all=a.every(isDone),dd=pd(d),isT=d===td0;
+  h+=`<h2>${all?'✅ ':isT?'📍 ':''}${D[wdOf(dd)]} · ${String(dd.getDate()).padStart(2,'0')}.${String(dd.getMonth()+1).padStart(2,'0')}${isT?' · sot':''}</h2>${a.map(card).join('')}`});
+ return h}
+async function saleSeed(){
+ const have=new Set(saleTasks().map(t=>t.sk)),bt=writeBatch(db);let n=0;
+ for(const[dt,sk,title,dl]of SALE_PLAN){if(have.has(sk))continue;
+  bt.set(doc(collection(db,'tasks')),{title,day:wdOf(pd(dt)),dt,owner:'Të gjithë',src:'Sale',dl,once:true,wk:WK(pd(dt)),done:null,ph:null,vc:null,nt:'',lk:'',mv:false,sale:true,sk,by:prof.name});n++}
+ if(n)await bt.commit();render()}
+/* ===== END SALE PLAN ===== */
 function schedInfo(){
  if(!sched.until)return'<div class="meta">Zgjidh datën deri kur është i kryer orari.</div>';
  const u=pd(sched.until),t0=new Date();t0.setHours(0,0,0,0);const n=Math.round((u-t0)/864e5),c=n>=14?'ok':n>=7?'wait':'bad';
@@ -806,6 +853,9 @@ $('app').onclick=e=>{
   else if(act==='oabs')oSet('A:'+(($('o_n').value||'Mungesë').trim().slice(0,14)))
   else if(act==='oclr')oSet(null)
   else if(act==='sync'){if(!isAdmin()||!confirm('Të përditësohen detyrat javore sipas listës së re?'))return;await syncRoutines()}
+  else if(act==='gosale'){tab='sale';window.scrollTo(0,0);render()}
+  else if(act==='saleback'){tab='sot';render()}
+  else if(act==='saleseed'){await saleSeed()}
   else if(act==='seed'){const bt=writeBatch(db);seedList().forEach(t=>bt.set(doc(collection(db,'tasks')),t));await bt.commit()}
   else if(act==='done'){const t=tasks.find(x=>x.id===id),w=WK(),k='hist.'+hk(w);
    if(isDone(t)){pickDone=null;W(updateDoc(doc(db,'tasks',id),{[k]:deleteField(),done:null}))}
