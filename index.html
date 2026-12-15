@@ -39,6 +39,13 @@ h2{font-size:15px;margin:18px 16px 4px;font-weight:800}.empty{margin:14px 16px;c
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);max-width:560px;margin-inline:auto}
 nav button{flex:1;padding:7px 0 8px;background:none;border:0;color:var(--mute);font:600 10px/1.25 system-ui,sans-serif;cursor:pointer}nav button span{display:block;font-size:18px}
 nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
+nav[hidden]~#burger,nav[hidden]~#menu{display:none!important}
+#burger{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(12px,calc(50vw - 268px));z-index:40;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;padding:0}
+#burger.on{color:var(--ac);border-color:var(--ac)}#burger b{position:absolute;top:6px;right:7px;color:var(--bad);font-size:10px}
+#menu{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45)}
+#menu .mp{position:absolute;top:calc(env(safe-area-inset-top,0px) + 60px);right:max(12px,calc(50vw - 268px));min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#menu .mp button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:10px;padding:13px 12px;color:var(--ink);font:600 16px system-ui,sans-serif;text-align:left;cursor:pointer}
+#menu .mp button[hidden]{display:none}#menu .mp button.on{color:var(--ac);background:var(--waitbg)}#menu .mp button span{font-size:20px}
 .days{display:flex;gap:6px;overflow-x:auto;padding:4px 16px}
 .day{flex:none;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
 .day.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}.day small{display:block;font-weight:400;opacity:.8}
@@ -99,13 +106,16 @@ audio{width:100%;margin-top:8px}
 <nav id="nav" hidden>
   <button data-act="tab" data-t="sot"><span>🏠</span>Sot</button>
   <button data-act="tab" data-t="inbox"><span>📥</span>Të reja</button>
-  <button data-act="tab" data-t="java"><span>📅</span>Kalendari</button>
-  <button data-act="tab" data-t="orar"><span>🕒</span>Orari</button>
-  <button data-act="tab" data-t="res"><span>📊</span>Rezultatet</button>
-  <button data-act="tab" data-t="hist"><span>🗂️</span>Historiku</button>
   <button data-act="tab" data-t="chat" id="navChat"><span>💬</span>Chat</button>
-  <button data-act="tab" data-t="admin" id="navAdmin" hidden><span>⚙️</span>Admin</button>
 </nav>
+<button id="burger" aria-label="Menu">☰</button>
+<div id="menu" hidden><div class="mp">
+  <button data-t="java"><span>📅</span>Kalendari</button>
+  <button data-t="orar"><span>🕒</span>Orari</button>
+  <button data-t="res"><span>📊</span>Rezultatet</button>
+  <button data-t="hist"><span>🗂️</span>Historiku</button>
+  <button data-t="admin" id="navAdmin" hidden><span>⚙️</span>Admin</button>
+</div></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -603,7 +613,7 @@ function render0(){
  if(!isOK()){const rj=prof.status==='rejected';nv.hidden=true;a.innerHTML=`<header><h1>${rj?'Qasja nuk u miratua':'Kërkesa u dërgua'}</h1><div class="sub">${rj?'Administratori nuk e miratoi këtë llogari.':'Po pret miratimin nga administratori. Faqja hapet vetë kur të pranohesh.'}</div></header>${CHARS}<div class="box"><div class="meta">${esc(prof.name)} · ${esc(prof.role)}</div><button class="lnk" data-act="logout">Dil</button></div>`;return}
  nv.hidden=false;const na=$('navAdmin');na.hidden=!isAdmin();const pc=members.filter(m=>m.status==='pending').length;na.innerHTML='<span>⚙️</span>Admin'+(pc?' ('+pc+')':'');const un=chat.filter(m=>m.uid!==user.uid&&m.at>chatSeen).length;$('navChat').innerHTML='<span>💬</span>Chat'+(un&&tab!=='chat'?' <b class="dot">●</b>':'');
  if(tab==='admin'&&!isAdmin())tab='sot';
- nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));document.querySelectorAll('#menu .mp button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('burger').classList.toggle('on',!!document.querySelector('#menu .mp button.on'));$('burger').innerHTML='☰'+(isAdmin()&&pc?'<b>●</b>':'');
  const head=`${online?'':'<div class="off">Pa internet · ndryshimet ruhen dhe dërgohen kur kthehet interneti</div>'}<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':tab==='res'?'Rezultatet':tab==='chat'?'Chat':tab==='orar'?'Orari':tab==='hist'?'Historiku':tab==='sale'?'🏷️ Sale':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})} · v4</div>
  <div class="me">${esc(prof.name)} · ${esc(prof.role)} <button class="lnk" data-act="logout">Dil</button>${pushOn()?'<span class="pill ok">🔔 Njoftimet aktive</span>':'<button class="ghost" style="margin:0" data-act="push">Aktivizo njoftimet</button>'}</div></header>`;
  let body='';
@@ -772,6 +782,8 @@ function histBody(){
 }
 
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
+$('burger').onclick=()=>{$('menu').hidden=!$('menu').hidden};
+$('menu').onclick=e=>{const b=e.target.closest('.mp button');if(b){tab=b.dataset.t;$('menu').hidden=true;window.scrollTo(0,0);render();return}if(e.target.id==='menu')$('menu').hidden=true};
 $('app').oninput=e=>{if(e.target.classList.contains('rin')||e.target.classList.contains('rw'))updateTotals();if(e.target.id in draft&&e.target.id!=='ph'&&e.target.id!=='vc')draft[e.target.id]=e.target.value;if(e.target.id==='cm')cdraft=e.target.value;if(e.target.id==='hn')hdraft=e.target.value;if((e.target.id||'').startsWith('ta_'))tdraft[e.target.id.slice(3)]=e.target.value};
 $('app').onkeydown=e=>{if(e.target.id==='cm'&&e.key==='Enter'){e.preventDefault();sendChat()}};
 $('app').onclick=e=>{
