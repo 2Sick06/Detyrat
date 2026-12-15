@@ -40,6 +40,12 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px
 nav button{flex:1;padding:7px 0 8px;background:none;border:0;color:var(--mute);font:600 10px/1.25 system-ui,sans-serif;cursor:pointer}nav button span{display:block;font-size:18px}
 nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
 nav[hidden]~#burger,nav[hidden]~#menu{display:none!important}
+.acc{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.acc>b{font-size:15px}.acc .r{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}.acc .r i{font-style:normal;opacity:.7}
+.box.cp{padding-top:12px;padding-bottom:12px}.cpb{margin-top:10px}
+.pg{margin:4px 16px 0}.pgt{font-size:14px;color:var(--mute)}.pgt b{font-size:22px;color:var(--ink);margin-right:4px}.pgt .pill{margin-left:8px}
+.pgb{margin-top:8px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}.pgb i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+#menu .mpr{padding:10px 12px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}#menu .mpr b{display:block;font-size:16px}#menu .mpr span{font-size:13px;color:var(--mute)}
+#menu .mpf{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}#menu .mpf .okp{padding:8px 12px;font-size:13px;color:var(--ok)}
 #burger{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(12px,calc(50vw - 268px));z-index:40;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;padding:0}
 #burger.on{color:var(--ac);border-color:var(--ac)}#burger b{position:absolute;top:6px;right:7px;color:var(--bad);font-size:10px}
 #menu{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45)}
@@ -110,11 +116,13 @@ audio{width:100%;margin-top:8px}
 </nav>
 <button id="burger" aria-label="Menu">☰</button>
 <div id="menu" hidden><div class="mp">
+  <div class="mpr" id="mprof"></div>
   <button data-t="java"><span>📅</span>Kalendari</button>
   <button data-t="orar"><span>🕒</span>Orari</button>
   <button data-t="res"><span>📊</span>Rezultatet</button>
   <button data-t="hist"><span>🗂️</span>Historiku</button>
   <button data-t="admin" id="navAdmin" hidden><span>⚙️</span>Admin</button>
+  <div class="mpf" id="mfoot"></div>
 </div></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -126,6 +134,8 @@ const app=initializeApp({apiKey:"AIzaSyDXwVN9dElPkr46qRqEYcPp3204hDL0mNw",authDo
 const auth=getAuth(app);let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
 const D=['E hënë','E martë','E mërkurë','E enjte','E premte','E shtunë','E diel'];
 const R=['Store Manager','Deputy','Third','Key Holder'];
+const roleLbl=r=>({'Third':'Third Manager','Deputy':'Deputy Manager'}[r]||r||'');
+const openBox={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -519,10 +529,12 @@ function resBody(){
 const W=p=>{p.catch(e=>{msg='Gabim: '+(e.code||e.message);render()});return p};
 const tmf=at=>{const d=new Date(at),t=d.toLocaleTimeString('sq-AL',{hour:'2-digit',minute:'2-digit'});return ds(d)===ds(new Date())?t:d.toLocaleDateString('sq-AL',{day:'numeric',month:'short'})+' '+t};
 function handoverBox(){
- const rec=handover.filter(h=>Date.now()-Date.parse(h.at)<3*864e5),me=user.uid;
- return`<div class="box"><b>Dorëzimi i turnit</b>${rec.length?rec.map(h=>{const ack=h.ack||{},mine=!!ack[me],own=h.uid===me,names=Object.values(ack);
-  return`<div class="ho ${!mine&&!own?'new':''}"><div class="meta">${esc(h.by)} · ${esc(h.role||'')} · ${esc(tmf(h.at))}</div><div class="nt">${esc(h.text)}</div><div class="meta">${names.length?'Pranuar nga: '+esc(names.join(', ')):'Ende pa u pranuar'}</div>${!mine&&!own?`<button class="ghost" data-act="hack" data-id="${h.id}">E pranova ✓</button>`:''}${own||isAdmin()?`<button class="ghost" data-act="hdel" data-id="${h.id}">Fshij</button>`:''}</div>`}).join(''):'<div class="meta" style="margin:6px 0">Asnjë shënim.</div>'}
- <div class="grid" style="margin-top:8px"><textarea id="hn" rows="2" placeholder="Shënim për menaxherin tjetër (p.sh. sot mbeti ...)">${esc(hdraft)}</textarea><button class="btn" data-act="hadd">Shto shënim</button></div></div>`}
+ const rec=handover.filter(h=>Date.now()-Date.parse(h.at)<3*864e5),me=user.uid,nw=rec.filter(h=>!(h.ack||{})[me]&&h.uid!==me).length,op=!!openBox.ho;
+ const head=`<button class="acc" data-act="tgl" data-k="ho"><b>Dorëzimi i turnit</b><span class="r">${nw?`<span class="pill wait">${nw} ${nw===1?'e re':'të reja'}</span>`:rec.length?rec.length+' shënime':'Shto shënim'}<i>${op?'▴':'▾'}</i></span></button>`;
+ if(!op)return`<div class="box cp">${head}</div>`;
+ return`<div class="box cp">${head}<div class="cpb">${rec.length?rec.map(h=>{const ack=h.ack||{},mine=!!ack[me],own=h.uid===me,names=Object.values(ack);
+  return`<div class="ho ${!mine&&!own?'new':''}"><div class="meta">${esc(h.by)} · ${esc(roleLbl(h.role))} · ${esc(tmf(h.at))}</div><div class="nt">${esc(h.text)}</div><div class="meta">${names.length?'Pranuar nga: '+esc(names.join(', ')):'Ende pa u pranuar'}</div>${!mine&&!own?`<button class="ghost" data-act="hack" data-id="${h.id}">E pranova ✓</button>`:''}${own||isAdmin()?`<button class="ghost" data-act="hdel" data-id="${h.id}">Fshij</button>`:''}</div>`}).join(''):'<div class="meta" style="margin:6px 0">Asnjë shënim.</div>'}
+ <div class="grid" style="margin-top:8px"><textarea id="hn" rows="2" placeholder="Shënim për menaxherin tjetër (p.sh. sot mbeti ...)">${esc(hdraft)}</textarea><button class="btn" data-act="hadd">Shto shënim</button></div></div></div>`}
 function addTaskBox(){
  if(!showAdd)return`<div style="margin:6px 16px"><button class="btn" data-act="showadd">+ Shto detyrë</button></div>`;
  return`<div class="box"><b>Detyrë e re</b><div class="grid" style="margin-top:8px"><input id="ta_t" placeholder="Titulli" value="${esc(tdraft.t)}"><div class="row"><input id="ta_d" type="date" value="${esc(tdraft.d||ds(new Date()))}"><input id="ta_h" type="time" value="${esc(tdraft.h)}"><select id="ta_o">${['Të gjithë',...R].map(r=>`<option ${r===tdraft.o?'selected':''}>${r}</option>`).join('')}</select></div><textarea id="ta_n" rows="2" placeholder="Shënim (opsionale)">${esc(tdraft.n)}</textarea><div class="row"><button class="btn" data-act="taskadd">Shto</button><button class="ghost" style="margin:0" data-act="showadd">Mbyll</button></div></div></div>`}
@@ -532,7 +544,7 @@ function routineBox(){
  <button class="btn" style="margin-bottom:10px" data-act="sync">Përditëso detyrat sipas listës së re</button>
  ${rt.map(t=>`<div class="rtr"><input class="rt" data-id="${t.id}" data-f="title" value="${esc(t.title)}" aria-label="Titulli"><div class="row"><select class="rt" data-id="${t.id}" data-f="day">${D.map((d,i)=>`<option value="${i}" ${i===t.day?'selected':''}>${d}</option>`).join('')}</select><input class="rt" type="time" data-id="${t.id}" data-f="dl" value="${esc(t.dl)}"><button class="ghost" style="margin:0" data-act="rtdel" data-id="${t.id}">Fshij</button></div></div>`).join('')||'<div class="meta">Nuk ka detyra javore.</div>'}
  <h2 style="margin:12px 0 4px">Shto detyrë javore</h2><div class="grid"><input id="rn_t" placeholder="Titulli"><div class="row"><input id="rn_h" type="time" value="12:00">${D.map((d,i)=>`<label class="meta"><input type="checkbox" class="rn_d" value="${i}"> ${d.replace('E ','')}</label>`).join('')}</div><button class="btn" data-act="rtadd">Shto</button></div></div>`}
-const chatHTML=()=>chat.length?chat.map(m=>`<div class="cb ${m.uid===user.uid?'me':''}"><div class="meta">${esc(m.by)}${m.uid!==user.uid&&m.role?' · '+esc(m.role):''} · ${esc(tmf(m.at))}</div>${m.text?`<div>${esc(m.text)}</div>`:''}${m.ph?`<img class="ph" src="${m.ph}" alt="Foto">`:''}</div>`).join(''):'<div class="empty">Asnjë mesazh ende. Shkruaj të parin.</div>';
+const chatHTML=()=>chat.length?chat.map(m=>`<div class="cb ${m.uid===user.uid?'me':''}"><div class="meta">${esc(m.by)}${m.uid!==user.uid&&m.role?' · '+esc(roleLbl(m.role)):''} · ${esc(tmf(m.at))}</div>${m.text?`<div>${esc(m.text)}</div>`:''}${m.ph?`<img class="ph" src="${m.ph}" alt="Foto">`:''}</div>`).join(''):'<div class="empty">Asnjë mesazh ende. Shkruaj të parin.</div>';
 const chatBody=()=>`<div id="chatList" class="chat">${chatHTML()}</div><div class="cin"><input id="cm" placeholder="Shkruaj një mesazh…" value="${esc(cdraft)}" autocomplete="off"><label class="ghost" style="margin:0;cursor:pointer;display:flex;align-items:center">📷<input id="cp" type="file" accept="image/*" hidden></label><button class="btn" data-act="csend">Dërgo</button></div><div style="height:80px"></div>`;
 function updateChat(){const l=$('chatList');if(!l)return;const near=window.innerHeight+window.scrollY>=document.body.scrollHeight-160;l.innerHTML=chatHTML();chatSeen=new Date().toISOString();try{localStorage.setItem('chatSeen',chatSeen)}catch(e){}if(near)window.scrollTo(0,document.body.scrollHeight)}
 function sendChat(){const i=$('cm');if(!i)return;const text=(i.value||'').trim();if(!text)return;W(addDoc(collection(db,'chat'),{text,by:prof.name,role:prof.role,uid:user.uid,at:new Date().toISOString()}));i.value='';cdraft='';i.focus()}
@@ -613,18 +625,19 @@ function render0(){
  if(!isOK()){const rj=prof.status==='rejected';nv.hidden=true;a.innerHTML=`<header><h1>${rj?'Qasja nuk u miratua':'Kërkesa u dërgua'}</h1><div class="sub">${rj?'Administratori nuk e miratoi këtë llogari.':'Po pret miratimin nga administratori. Faqja hapet vetë kur të pranohesh.'}</div></header>${CHARS}<div class="box"><div class="meta">${esc(prof.name)} · ${esc(prof.role)}</div><button class="lnk" data-act="logout">Dil</button></div>`;return}
  nv.hidden=false;const na=$('navAdmin');na.hidden=!isAdmin();const pc=members.filter(m=>m.status==='pending').length;na.innerHTML='<span>⚙️</span>Admin'+(pc?' ('+pc+')':'');const un=chat.filter(m=>m.uid!==user.uid&&m.at>chatSeen).length;$('navChat').innerHTML='<span>💬</span>Chat'+(un&&tab!=='chat'?' <b class="dot">●</b>':'');
  if(tab==='admin'&&!isAdmin())tab='sot';
- nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));document.querySelectorAll('#menu .mp button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('burger').classList.toggle('on',!!document.querySelector('#menu .mp button.on'));$('burger').innerHTML='☰'+(isAdmin()&&pc?'<b>●</b>':'');
- const head=`${online?'':'<div class="off">Pa internet · ndryshimet ruhen dhe dërgohen kur kthehet interneti</div>'}<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':tab==='res'?'Rezultatet':tab==='chat'?'Chat':tab==='orar'?'Orari':tab==='hist'?'Historiku':tab==='sale'?'🏷️ Sale':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})} · v4</div>
- <div class="me">${esc(prof.name)} · ${esc(prof.role)} <button class="lnk" data-act="logout">Dil</button>${pushOn()?'<span class="pill ok">🔔 Njoftimet aktive</span>':'<button class="ghost" style="margin:0" data-act="push">Aktivizo njoftimet</button>'}</div></header>`;
+ nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));document.querySelectorAll('#menu .mp button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('burger').classList.toggle('on',!!document.querySelector('#menu .mp button.on'));$('burger').innerHTML='☰'+(isAdmin()&&pc?'<b>●</b>':'');$('mprof').innerHTML=`<b>${esc(prof.name)}</b><span>${esc(roleLbl(prof.role))}</span>`;$('mfoot').innerHTML=(pushOn()?'<div class="okp">🔔 Njoftimet aktive</div>':'<button data-act="push"><span>🔔</span>Aktivizo njoftimet</button>')+'<button data-act="logout"><span>🚪</span>Dil</button>';
+ const head=`${online?'':'<div class="off">Pa internet · ndryshimet ruhen dhe dërgohen kur kthehet interneti</div>'}<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':tab==='res'?'Rezultatet':tab==='chat'?'Chat':tab==='orar'?'Orari':tab==='hist'?'Historiku':tab==='sale'?'🏷️ Sale':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})}</div></header>`;
  let body='';
  if(tab==='sot'){
   const late=tasks.filter(t=>!isDone(t)&&((t.once&&t.wk<WK())||(inWeek(t)&&ed(t)<td())));
-  body=`<div class="box bell"><b>Njoftimi i 09:00</b>Të dashur menaxherë, kontrolloni orarin e sotëm dhe shikoni deri në cilën datë është i kryer orari.
-  <div class="row" style="margin-top:10px"><label for="wk">Orari i kryer deri më:</label><input id="wk" type="date" value="${esc(sched.until||'')}"></div>
-  ${schedInfo()}</div>
-  ${saleBanner()}${handoverBox()}${addTaskBox()}
+  const tA=tasks.filter(t=>inWeek(t)&&ed(t)===td()),tn=tA.filter(isDone).length,tp=tA.length?Math.round(tn*100/tA.length):0;
+  const sU=sched.until?pd(sched.until):null,sN=sU?Math.round((sU-new Date(new Date().setHours(0,0,0,0)))/864e5):null,sC=sN===null?'':sN>=14?'ok':sN>=7?'wait':'bad';
+  const bellBox=`<div class="box cp"><button class="acc" data-act="tgl" data-k="bell"><b>Orari</b><span class="r">${sU?`<span class="pill ${sC}">${sN<0?'Ka mbaruar':sN===0?'Mbaron sot':sN+' ditë mbeten'}</span>`:'Pa datë'}<i>${openBox.bell?'▴':'▾'}</i></span></button>${openBox.bell?`<div class="cpb"><div class="meta">Të dashur menaxherë, kontrolloni orarin e sotëm dhe shikoni deri në cilën datë është i kryer orari.</div><div class="row" style="margin-top:10px"><label for="wk">Orari i kryer deri më:</label><input id="wk" type="date" value="${esc(sched.until||'')}"></div>${schedInfo()}</div>`:''}</div>`;
+  body=`<div class="pg"><div class="pgt"><b>${tn} / ${tA.length}</b> detyra të kryera sot${late.length?`<span class="pill bad">${late.length} të vonuara</span>`:''}</div><div class="pgb"><i style="width:${tp}%"></i></div></div>
   ${tasks.length?'':`<div class="box"><div class="meta" style="margin-bottom:8px">Nuk ka ende detyra.</div><button class="btn" data-act="seed">Shto detyrat javore standarde</button></div>`}
-  ${late.length?`<h2>Të vonuara</h2>${late.map(card).join('')}`:''}<h2>Sot</h2>${dayList(td())}`;
+  ${late.length?`<h2>Të vonuara</h2>${late.map(card).join('')}`:''}<h2>Sot</h2>${dayList(td())}
+  ${addTaskBox()}
+  <h2>Më shumë</h2>${saleBanner()}${bellBox}${handoverBox()}`;
  }else if(tab==='inbox')body=inboxBody();else if(tab==='admin'&&isAdmin())body=adminBody();else if(tab==='res')body=resBody();else if(tab==='chat')body=chatBody();else if(tab==='orar')body=orarBody();else if(tab==='hist')body=histBody();else if(tab==='sale')body=saleBody();else body=calBody();
  a.innerHTML=head+body+(msg?`<p class="err">${esc(msg)}</p>`:'');
  if(tab==='res')updateTotals();
@@ -655,14 +668,12 @@ function saleDaysLeft(){const t0=new Date();t0.setHours(0,0,0,0);return Math.rou
 function saleBanner(){
  if(ds(new Date())>SALE_END)return'';
  const n=saleDaysLeft(),L=saleTasks(),dn=L.filter(isDone).length,c=n<=2?'bad':n<=5?'wait':'ok';
- return`<div class="box bell"><b>🏷️ Pregatitja për Sale</b>
- <div class="meta" style="margin-top:6px"><span class="pill ${c}">${n>0?n+' ditë deri te Sale (26.12)':n===0?'Sale fillon sot':'Sale ka filluar'}</span>${L.length?dn+' / '+L.length+' detyra të kryera':'Plani nuk është shtuar ende'}</div>
- <button class="btn" style="margin-top:10px" data-act="gosale">Hap planin e Sale</button></div>`}
+ return`<div class="box cp"><button class="acc" data-act="gosale"><b>🏷️ Pregatitja për Sale</b><span class="r"><span class="pill ${c}">${n>0?n+' ditë deri në Sale':n===0?'Sale fillon sot':'Sale ka filluar'}</span><i>›</i></span></button><div class="meta" style="margin-top:6px">${L.length?dn+' / '+L.length+' detyra të kryera':'Plani nuk është shtuar ende'} · Sale më 26.12</div></div>`}
 function saleBody(){
  const n=saleDaysLeft(),L=saleTasks(),dn=L.filter(isDone).length,pc=L.length?Math.round(dn*100/L.length):0,td0=ds(new Date());
  const c=n<=2?'bad':n<=5?'wait':'ok';
  let h=`<div class="box"><button class="lnk" data-act="saleback">← Kthehu te Sot</button>
- <div style="font-size:42px;font-weight:800;line-height:1.1;margin-top:6px">${n>0?n:'0'}<span style="font-size:16px;font-weight:600"> ${n===1?'ditë':'ditë'} deri te Sale</span></div>
+ <div style="font-size:42px;font-weight:800;line-height:1.1;margin-top:6px">${n>0?n:'0'}<span style="font-size:16px;font-weight:600"> ${n===1?'ditë':'ditë'} deri në Sale</span></div>
  <div class="meta"><span class="pill ${c}">${n>0?'Sale fillon më 26.12':n===0?'Sale fillon SOT':'Sale ka filluar'}</span></div>
  <div style="margin-top:12px;height:12px;background:var(--line);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--ok)"></div></div>
  <div class="meta" style="margin-top:6px">${dn} nga ${L.length} detyra të kryera (${pc}%)</div></div>`;
@@ -783,7 +794,7 @@ function histBody(){
 
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
 $('burger').onclick=()=>{$('menu').hidden=!$('menu').hidden};
-$('menu').onclick=e=>{const b=e.target.closest('.mp button');if(b){tab=b.dataset.t;$('menu').hidden=true;window.scrollTo(0,0);render();return}if(e.target.id==='menu')$('menu').hidden=true};
+$('menu').onclick=e=>{const b=e.target.closest('.mp button');if(b){if(b.dataset.act){$('menu').hidden=true;$('app').onclick({target:b});return}tab=b.dataset.t;$('menu').hidden=true;window.scrollTo(0,0);render();return}if(e.target.id==='menu')$('menu').hidden=true};
 $('app').oninput=e=>{if(e.target.classList.contains('rin')||e.target.classList.contains('rw'))updateTotals();if(e.target.id in draft&&e.target.id!=='ph'&&e.target.id!=='vc')draft[e.target.id]=e.target.value;if(e.target.id==='cm')cdraft=e.target.value;if(e.target.id==='hn')hdraft=e.target.value;if((e.target.id||'').startsWith('ta_'))tdraft[e.target.id.slice(3)]=e.target.value};
 $('app').onkeydown=e=>{if(e.target.id==='cm'&&e.key==='Enter'){e.preventDefault();sendChat()}};
 $('app').onclick=e=>{
@@ -867,6 +878,7 @@ $('app').onclick=e=>{
   else if(act==='oabs')oSet('A:'+(($('o_n').value||'Mungesë').trim().slice(0,14)))
   else if(act==='oclr')oSet(null)
   else if(act==='sync'){if(!isAdmin()||!confirm('Të përditësohen detyrat javore sipas listës së re?'))return;await syncRoutines()}
+  else if(act==='tgl'){openBox[b.dataset.k]=!openBox[b.dataset.k];render()}
   else if(act==='gosale'){tab='sale';window.scrollTo(0,0);render()}
   else if(act==='saleback'){tab='sot';render()}
   else if(act==='saleseed'){await saleSeed()}
