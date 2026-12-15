@@ -555,10 +555,11 @@ function updateChat(){const l=$('chatList');if(!l)return;const near=window.inner
 function sendChat(){const i=$('cm');if(!i)return;const text=(i.value||'').trim();if(!text)return;W(addDoc(collection(db,'chat'),{text,by:prof.name,role:prof.role,uid:user.uid,at:new Date().toISOString()}));i.value='';cdraft='';i.focus()}
 function adminBody(){
  const pend=members.filter(m=>m.status==='pending'),act=members.filter(m=>m.status==='approved'||(m.email||'').toLowerCase()===ADMIN),rej=members.filter(m=>m.status==='rejected');
- const row=(m,b)=>`<div class="box"><strong>${esc(m.name)}</strong> <span class="pill">${esc(m.role)}</span><div class="meta">${esc(m.email)}</div><div>${b}</div></div>`;
+ const seen=m=>{if((m.email||'').toLowerCase()===ADMIN)return'';const t=+m.lastSeen;if(!t)return'<div class="meta">Hyrja e fundit: ende e panjohur</div>';if(Date.now()-t<150000)return'<div class="meta" style="color:#1f9d55"><b>● Online tani</b></div>';return'<div class="meta">Hyri së fundi: '+tmf(t)+'</div>'};
+ const row=(m,b,x='')=>`<div class="box"><strong>${esc(m.name)}</strong> <span class="pill">${esc(m.role)}</span><div class="meta">${esc(m.email)}</div>${x}<div>${b}</div></div>`;
  return`${routineBox()}<div class="box"><b>Stafi (emrat ruhen vetëm në Firebase)</b><div class="meta">JSON: {"emp":[["id","Emri M.","Emri Mbiemri"]],"grp":[["Store Manager",["id"]],["Deputy Manager",["id"]],["Sales Assistant / Cashier",["id","id"]],["Third Responsible",["id"]]],"mgr":["id","id","id"]}</div><textarea id="stf" rows="8" style="width:100%;margin-top:8px;font-size:12px">${esc(staffRaw?JSON.stringify(staffRaw):'')}</textarea><button class="btn" data-act="savestaff" style="margin-top:8px">Ruaj stafin</button></div><div class="box"><b>Numri maksimal i përdoruesve</b><div class="row" style="margin-top:8px"><input id="mx" type="number" min="1" max="20" style="width:80px" value="${cfg.max}"><span class="meta">Aktivë: ${act.length} nga ${cfg.max}</span></div></div>
  <h2>Kërkesa në pritje (${pend.length})</h2>${pend.length?pend.map(m=>row(m,`<button class="btn" data-act="appr" data-id="${m.id}">Prano</button> <button class="ghost" data-act="rej" data-id="${m.id}">Refuzo</button>`)).join(''):'<div class="empty">Nuk ka kërkesa.</div>'}
- <h2>Të pranuarit</h2>${act.map(m=>row(m,(m.email||'').toLowerCase()===ADMIN?'<span class="meta">Admin (ti)</span>':`<button class="ghost" data-act="revoke" data-id="${m.id}">Hiq qasjen</button>`)).join('')||'<div class="empty">Askush ende.</div>'}
+ <h2>Të pranuarit</h2>${act.map(m=>row(m,(m.email||'').toLowerCase()===ADMIN?'<span class="meta">Admin (ti)</span>':`<button class="ghost" data-act="revoke" data-id="${m.id}">Hiq qasjen</button>`,seen(m))).join('')||'<div class="empty">Askush ende.</div>'}
  ${rej.length?`<h2>Të refuzuarit (${rej.length})</h2>${rej.map(m=>row(m,`<button class="ghost" data-act="appr" data-id="${m.id}">Prano përsëri</button>`)).join('')}`:''}`;
 }
 const ZIP=`<div id="zip" class="zip" role="dialog" aria-label="Tërhiq zinxhirin për të hyrë"><div class="zh zl"></div><div class="zh zr"></div>
@@ -949,11 +950,15 @@ $('app').onchange=e=>{
 function applyStaff(d){const e=(d&&Array.isArray(d.emp))?d.emp:[];EMP=e;EMPN=Object.fromEntries(e.map(x=>[x[0],x]));const g=(d&&Array.isArray(d.grp))?d.grp:null;if(g&&g.length>=4)GRP=g;MGR=(d&&Array.isArray(d.mgr))?d.mgr:[]}
 function sub(){
  unsubs.forEach(f=>f());subbed=true;
- unsubs=[onSnapshot(query(collection(db,'chat'),orderBy('at','desc'),limit(100)),s=>{chat=s.docs.map(d=>({id:d.id,...d.data()})).reverse();if(tab==='chat')updateChat();else soft()},()=>{}),onSnapshot(query(collection(db,'handover'),orderBy('at','desc'),limit(20)),s=>{handover=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{}),onSnapshot(collection(db,'results'),s=>{results={};s.docs.forEach(d=>{results[d.id]=d.data()});soft()},()=>{}),onSnapshot(collection(db,'config'),s=>{const d=s.docs.find(x=>x.id==='settings');cfg={max:d&&d.data().max||4};soft()},()=>{}),...(isAdmin()?[onSnapshot(collection(db,'users'),s=>{members=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{})]:[]),onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));soft()}),
+ unsubs=[onSnapshot(query(collection(db,'chat'),orderBy('at','desc'),limit(100)),s=>{chat=s.docs.map(d=>({id:d.id,...d.data()})).reverse();if(tab==='chat')updateChat();else soft()},()=>{}),onSnapshot(query(collection(db,'handover'),orderBy('at','desc'),limit(20)),s=>{handover=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{}),onSnapshot(collection(db,'results'),s=>{results={};s.docs.forEach(d=>{results[d.id]=d.data()});soft()},()=>{}),onSnapshot(collection(db,'config'),s=>{const d=s.docs.find(x=>x.id==='settings');cfg={max:d&&d.data().max||4};soft()},()=>{}),...(isAdmin()?[onSnapshot(collection(db,'users'),s=>{members=s.docs.map(d=>({id:d.id,...d.data()}));const sg=members.map(m=>m.id+'|'+m.status+'|'+m.name).join(';');const ch=sg!==memSig;memSig=sg;if(ch||tab==='admin')soft()},()=>{})]:[]),onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));soft()}),
  onSnapshot(collection(db,'inbox'),s=>{inbox=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||'').localeCompare(a.at||''));soft()}),
  onSnapshot(doc(db,'meta','schedule'),s=>{sched=s.exists()?s.data():{};soft()}),onSnapshot(doc(db,'meta','staff'),s=>{staffRaw=null;if(s.exists()){try{staffRaw=JSON.parse(s.data().json)}catch(e){}}applyStaff(staffRaw);soft()},()=>{})];
 }
-window.addEventListener('online',()=>{online=true;soft()});window.addEventListener('offline',()=>{online=false;soft()});
+let memSig='';
+const beat=()=>{if(!user||!prof||!isOK()||document.hidden||!navigator.onLine)return;updateDoc(doc(db,'users',user.uid),{lastSeen:Date.now()}).catch(()=>{})};
+setInterval(beat,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+setInterval(()=>{if(isAdmin()&&tab==='admin')soft()},30000);
+window.addEventListener('online',()=>{online=true;beat();soft()});window.addEventListener('offline',()=>{online=false;soft()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('firebase-messaging-sw.js').catch(()=>{});
 onAuthStateChanged(auth,u=>{
  user=u;msg='';loaded=false;subbed=false;
@@ -961,8 +966,9 @@ onAuthStateChanged(auth,u=>{
  prof=null;tasks=[];inbox=[];members=[];
  render();
  if(!u)return;
- unProf=onSnapshot(doc(db,'users',u.uid),s=>{prof=s.exists()?s.data():null;loaded=true;
-  if(isOK()&&!subbed)sub();
+ unProf=onSnapshot(doc(db,'users',u.uid),s=>{const np=s.exists()?s.data():null;const same=!!(prof&&np&&loaded&&JSON.stringify({...prof,lastSeen:0})===JSON.stringify({...np,lastSeen:0}));prof=np;loaded=true;
+  if(same)return;
+  if(isOK()&&!subbed){sub();beat()}
   if(!isOK()&&subbed){unsubs.forEach(f=>f());unsubs=[];subbed=false}
   render()},e=>{loaded=true;msg='Gabim: '+(e.code||e.message);render()});
 });
