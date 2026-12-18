@@ -106,6 +106,16 @@ audio{width:100%;margin-top:8px}
 .odc{position:relative;width:504px;flex:none;display:flex;background-image:repeating-linear-gradient(90deg,transparent 0,transparent 27px,var(--line) 27px,var(--line) 28px)}
 .odb{position:absolute;top:7px;bottom:7px;border-radius:5px;background:#5cc12e;color:#0b2a00;font:700 10px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
 .odx{align-self:center;margin-left:8px;color:var(--mute);font-size:11px}.odh2{width:28px;flex:none;text-align:center;font-size:10px;color:var(--mute);align-self:center}
+.lkc{background:radial-gradient(500px 260px at 10% 0,#3b2a6b 0,transparent 70%),#0d0c16!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:24px!important;color:#f4f4f6;padding:22px 16px!important;backdrop-filter:blur(20px)}
+.lki{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.lkb{display:flex;gap:10px;justify-content:center;margin:16px 0 8px}
+.lb{width:52px;height:62px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-size:28px;font-weight:600;color:#fff;transition:.3s}
+.lb.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.lb.ok{background:rgba(62,207,117,.25);border-color:#3ecf75}
+.lks{height:20px;font-size:14px;color:#a5a5b4;margin-bottom:6px}.lks.ok{color:#3ecf75}.lks.er{color:#ef5d5d}
+.lkp{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:16px!important}
+.lkp:active{background:rgba(255,255,255,.22)!important}
+@keyframes lksh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}.lkb.shake{animation:lksh .4s}
 </style>
 </head>
 <body>
@@ -584,9 +594,10 @@ function zipper(){
 }
 const PK='mng_pin',FK='mng_fid';
 const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('mng'+x)))].map(v=>v.toString(16).padStart(2,'0')).join('');
+let pinOk=false,pinBad=false;
 function lockScreen(){
  const a=$('app');$('nav').hidden=true;const has=!!localStorage.getItem(PK),fid=has&&!!localStorage.getItem(FK);
- a.innerHTML=`<header><h1>Detyrat</h1><div class="sub">${has?'Shkruaj kodin':pinStep?'Përsërite kodin':'Vendos një kod 4-shifror'}</div></header>${CHARS}<div class="box" style="text-align:center"><div style="font-size:30px;letter-spacing:10px">${'●'.repeat(pinBuf.length)}${'○'.repeat(4-pinBuf.length)}</div>${pinMsg?`<p class="err">${esc(pinMsg)}</p>`:''}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:8px auto">${[1,2,3,4,5,6,7,8,9,fid?'fid':'',0,'⌫'].map(k=>k===''?'<span></span>':`<button class="ghost" style="padding:14px;font-size:${k==='fid'?13:20}px" data-k="${k}">${k==='fid'?'Face ID':k}</button>`).join('')}</div>${has?'<button class="lnk" data-k="forgot">Harrova kodin (dil)</button>':''}</div>`;
+ a.innerHTML=`<header><h1>Detyrat</h1><div class="sub">${has?'Shkruaj kodin':pinStep?'Përsërite kodin':'Vendos një kod 4-shifror'}</div></header>${CHARS}<div class="box lkc" style="text-align:center"><div class="lki">${pinOk?'✅':'🔒'}</div><div class="lkb${pinBad?' shake':''}">${[0,1,2,3].map(i=>`<div class="lb${pinOk?' ok':''}${!pinOk&&i===pinBuf.length?' on':''}">${pinOk?'✓':i<pinBuf.length?'•':''}</div>`).join('')}</div><div class="lks ${pinOk?'ok':pinMsg?'er':''}">${pinOk?'U verifikove':esc(pinMsg)}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:8px auto">${[1,2,3,4,5,6,7,8,9,fid?'fid':'',0,'⌫'].map(k=>k===''?'<span></span>':`<button class="ghost lkp" style="padding:14px;font-size:${k==='fid'?13:20}px" data-k="${k}">${k==='fid'?'Face ID':k}</button>`).join('')}</div>${has?'<button class="lnk" data-k="forgot">Harrova kodin (dil)</button>':''}</div>`;
  a.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pinKey(b.dataset.k));
 }
 async function offerFid(){
@@ -599,10 +610,10 @@ async function pinKey(k){
  if(k==='forgot'){localStorage.removeItem(PK);localStorage.removeItem(FK);pinBuf='';pinStep=0;unzipped=false;locked=true;await signOut(auth);return}
  if(k==='fid'){try{const id=Uint8Array.from(atob(localStorage.getItem(FK)),c=>c.charCodeAt(0));await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id}],userVerification:'required',timeout:60000}});locked=false;pinBuf='';render()}catch(e){pinMsg='Face ID nuk u njoh, shkruaj kodin';render()}return}
  if(k==='⌫'){pinBuf=pinBuf.slice(0,-1);render();return}
- if(!/^\d$/.test(k)||pinBuf.length>=4)return;pinBuf+=k;pinMsg='';
+ if(pinOk||!/^\d$/.test(k)||pinBuf.length>=4)return;pinBuf+=k;pinMsg='';
  if(pinBuf.length<4){render();return}
  const h=await sha(pinBuf);pinBuf='';
- if(has){if(h===localStorage.getItem(PK)){locked=false;render();offerFid()}else{pinMsg='Kod i gabuar';render()}}
+ if(has){if(h===localStorage.getItem(PK)){pinOk=true;render();setTimeout(()=>{pinOk=false;locked=false;render();offerFid()},800)}else{pinMsg='Kod i gabuar';pinBad=true;render();pinBad=false}}
  else if(!pinStep){pinFirst=h;pinStep=1;render()}
  else if(h===pinFirst){localStorage.setItem(PK,h);pinStep=0;locked=false;render();offerFid()}
  else{pinStep=0;pinMsg='Kodet nuk përputhen, provo përsëri';render()}
