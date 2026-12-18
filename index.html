@@ -16,7 +16,7 @@
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1424;--card:#1a2138;--ink:#eef1fa;--mute:#98a3bf;--line:#2b3555;--ok:#46c595;--wait:#f0b928;--bad:#ff6b6d;--ac:#8ea2ff;--okbg:#14352b;--waitbg:#3a2f0d;--badbg:#3d1a1d}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 system-ui,-apple-system,sans-serif;max-width:560px;margin-inline:auto;padding-bottom:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 system-ui,-apple-system,sans-serif;max-width:560px;margin-inline:auto;padding-bottom:104px}
 header{padding:18px 16px 8px}h1{font-size:22px;font-weight:800;margin:0}
 .sub{color:var(--mute);font-size:14px}.me{margin-top:8px;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;max-width:100%}
@@ -36,21 +36,22 @@ textarea{width:100%;resize:vertical}
 .lnk{background:none;border:0;color:var(--ac);font:inherit;cursor:pointer;padding:6px 0}a{color:var(--ac)}
 h2{font-size:15px;margin:18px 16px 4px;font-weight:800}.empty{margin:14px 16px;color:var(--mute);font-size:14px}
 .err{color:var(--bad);font-size:14px;margin:8px 16px}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);max-width:560px;margin-inline:auto}
-nav button{flex:1;padding:7px 0 8px;background:none;border:0;color:var(--mute);font:600 10px/1.25 system-ui,sans-serif;cursor:pointer}nav button span{display:block;font-size:18px}
-nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
-nav[hidden]~#burger,nav[hidden]~#menu{display:none!important}
-nav button span svg{display:block;margin:0 auto 2px}#menu .mp button span{display:flex}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(536px,calc(100% - 24px));height:64px;z-index:70;display:flex;gap:2px;padding:7px;border-radius:26px;background:rgba(30,34,56,.72);background:color-mix(in srgb,var(--card) 68%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 28px rgba(0,0,0,.3)}
+nav button{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:0;background:none;border:0;border-radius:20px;color:var(--mute);font:600 14px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:flex .45s cubic-bezier(.3,1.2,.5,1),background .3s,color .25s,box-shadow .3s}
+nav button span{display:flex;flex:none}nav button em{font-style:normal;max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .45s,opacity .3s}
+nav button.on{flex:2.4;color:var(--ac);background:rgba(142,162,255,.16);background:color-mix(in srgb,var(--ac) 15%,transparent);box-shadow:inset 0 0 0 1px var(--ac)}
+nav button.on em{max-width:76px;opacity:1}
+nav button .dot{position:absolute;top:7px;right:calc(50% - 22px);font-size:10px}
+nav[hidden]{display:none!important}nav[hidden]~#menu{display:none!important}
+nav button span svg{display:block}#menu .mp button span{display:flex}
 .acc{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.acc>b{font-size:15px}.acc .r{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}.acc .r i{font-style:normal;opacity:.7}
 .box.cp{padding-top:12px;padding-bottom:12px}.cpb{margin-top:10px}
 .pg{margin:4px 16px 0}.pgt{font-size:14px;color:var(--mute)}.pgt b{font-size:22px;color:var(--ink);margin-right:4px}.pgt .pill{margin-left:8px}
 .pgb{margin-top:8px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}.pgb i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
 #menu .mpr{padding:10px 12px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}#menu .mpr b{display:block;font-size:16px}#menu .mpr span{font-size:13px;color:var(--mute)}
 #menu .mpf{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}#menu .mpf .okp{padding:8px 12px;font-size:13px;color:var(--ok)}
-#burger{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(12px,calc(50vw - 268px));z-index:40;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;padding:0}
-#burger.on{color:var(--ac);border-color:var(--ac)}#burger b{position:absolute;top:6px;right:7px;color:var(--bad);font-size:10px}
 #menu{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45)}
-#menu .mp{position:absolute;top:calc(env(safe-area-inset-top,0px) + 60px);right:max(12px,calc(50vw - 268px));min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#menu .mp{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);right:max(12px,calc(50vw - 268px));min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #menu .mp button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:10px;padding:13px 12px;color:var(--ink);font:600 16px system-ui,sans-serif;text-align:left;cursor:pointer}
 #menu .mp button[hidden]{display:none}#menu .mp button.on{color:var(--ac);background:var(--waitbg)}#menu .mp button span{font-size:20px}
 .days{display:flex;gap:6px;overflow-x:auto;padding:4px 16px}
@@ -109,23 +110,23 @@ audio{width:100%;margin-top:8px}
 .lkc{background:radial-gradient(500px 260px at 10% 0,#3b2a6b 0,transparent 70%),#0d0c16!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:24px!important;color:#f4f4f6;padding:22px 16px!important;backdrop-filter:blur(20px)}
 .lki{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
 .lkb{display:flex;gap:10px;justify-content:center;margin:16px 0 8px}
-.lb{width:52px;height:62px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-size:28px;font-weight:600;color:#fff;transition:.3s}
-.lb.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
-.lb.ok{background:rgba(62,207,117,.25);border-color:#3ecf75}
+.pdb{width:52px;height:62px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-size:28px;font-weight:600;color:#fff;transition:.3s}
+.pdb.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.pdb.ok{background:rgba(62,207,117,.25);border-color:#3ecf75}
 .lks{height:20px;font-size:14px;color:#a5a5b4;margin-bottom:6px}.lks.ok{color:#3ecf75}.lks.er{color:#ef5d5d}
 .lkp{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:16px!important}
-.lkp:active{background:rgba(255,255,255,.22)!important}
+.lkp{transition:transform .15s,background .2s,box-shadow .2s}.lkp:active{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.4),rgba(169,180,255,.16) 65%)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 6px 14px rgba(0,0,0,.35)!important;transform:scale(.95)}
 @keyframes lksh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}.lkb.shake{animation:lksh .4s}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <nav id="nav" hidden>
-  <button data-act="tab" data-t="sot"><span data-ic="home"></span>Sot</button>
-  <button data-act="tab" data-t="inbox"><span data-ic="inbox"></span>Të reja</button>
-  <button data-act="tab" data-t="chat" id="navChat"><span data-ic="chat"></span>Chat</button>
+  <button data-act="tab" data-t="sot" aria-label="Sot"><span data-ic="home"></span><em>Sot</em></button>
+  <button data-act="tab" data-t="inbox" aria-label="Të reja"><span data-ic="inbox"></span><em>Të reja</em></button>
+  <button data-act="tab" data-t="chat" id="navChat" aria-label="Chat"><span data-ic="chat"></span><em>Chat</em></button>
+  <button id="navMenu" aria-label="Menu"><span data-ic="menu"></span><em>Menu</em></button>
 </nav>
-<button id="burger" aria-label="Menu">☰</button>
 <div id="menu" hidden><div class="mp">
   <div class="mpr" id="mprof"></div>
   <button data-t="java"><span data-ic="cal"></span>Kalendari</button>
@@ -147,7 +148,7 @@ const D=['E hënë','E martë','E mërkurë','E enjte','E premte','E shtunë','E
 const R=['Store Manager','Deputy','Third','Key Holder'];
 const roleLbl=r=>({'Third':'Third Manager','Deputy':'Deputy Manager'}[r]||r||'');
 const openBox={};
-const IC={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/>',chat:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.8L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',chart:'<path d="M5 21V11M12 21V4M19 21v-7"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',shield:'<path d="M12 3 4 6v6c0 4.5 3.3 8.2 8 9 4.7-.8 8-4.5 8-9V6z"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',check:'<path d="M20 6 9 17l-5-5"/>',dot:'<circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>'};
+const IC={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/>',chat:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.8L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',chart:'<path d="M5 21V11M12 21V4M19 21v-7"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',shield:'<path d="M12 3 4 6v6c0 4.5 3.3 8.2 8 9 4.7-.8 8-4.5 8-9V6z"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',check:'<path d="M20 6 9 17l-5-5"/>',dot:'<circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>'};
 const ic=(n,z=22)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic)});
 
@@ -597,7 +598,7 @@ const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new T
 let pinOk=false,pinBad=false;
 function lockScreen(){
  const a=$('app');$('nav').hidden=true;const has=!!localStorage.getItem(PK),fid=has&&!!localStorage.getItem(FK);
- a.innerHTML=`<header><h1>Detyrat</h1><div class="sub">${has?'Shkruaj kodin':pinStep?'Përsërite kodin':'Vendos një kod 4-shifror'}</div></header>${CHARS}<div class="box lkc" style="text-align:center"><div class="lki">${pinOk?'✅':'🔒'}</div><div class="lkb${pinBad?' shake':''}">${[0,1,2,3].map(i=>`<div class="lb${pinOk?' ok':''}${!pinOk&&i===pinBuf.length?' on':''}">${pinOk?'✓':i<pinBuf.length?'•':''}</div>`).join('')}</div><div class="lks ${pinOk?'ok':pinMsg?'er':''}">${pinOk?'U verifikove':esc(pinMsg)}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:8px auto">${[1,2,3,4,5,6,7,8,9,fid?'fid':'',0,'⌫'].map(k=>k===''?'<span></span>':`<button class="ghost lkp" style="padding:14px;font-size:${k==='fid'?13:20}px" data-k="${k}">${k==='fid'?'Face ID':k}</button>`).join('')}</div>${has?'<button class="lnk" data-k="forgot">Harrova kodin (dil)</button>':''}</div>`;
+ a.innerHTML=`<header><h1>Detyrat</h1><div class="sub">${has?'Shkruaj kodin':pinStep?'Përsërite kodin':'Vendos një kod 4-shifror'}</div></header>${CHARS}<div class="box lkc" style="text-align:center"><div class="lki">${pinOk?'✅':'🔒'}</div><div class="lkb${pinBad?' shake':''}">${[0,1,2,3].map(i=>`<div class="pdb${pinOk?' ok':''}${!pinOk&&i===pinBuf.length?' on':''}">${pinOk?'✓':i<pinBuf.length?'•':''}</div>`).join('')}</div><div class="lks ${pinOk?'ok':pinMsg?'er':''}">${pinOk?'U verifikove':esc(pinMsg)}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:8px auto">${[1,2,3,4,5,6,7,8,9,fid?'fid':'',0,'⌫'].map(k=>k===''?'<span></span>':`<button class="ghost lkp" style="padding:14px;font-size:${k==='fid'?13:20}px" data-k="${k}">${k==='fid'?'Face ID':k}</button>`).join('')}</div>${has?'<button class="lnk" data-k="forgot">Harrova kodin (dil)</button>':''}</div>`;
  a.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pinKey(b.dataset.k));
 }
 async function offerFid(){
@@ -640,9 +641,9 @@ function render0(){
  <div class="box"><div class="grid"><label for="pn">Emri yt</label><input id="pn" placeholder="Emri yt"><label for="pr">Roli</label>
  <select id="pr">${R.map(r=>`<option>${r}</option>`).join('')}</select><button class="btn" data-act="saveprof">Ruaj</button></div></div>${msg?`<p class="err">${esc(msg)}</p>`:''}`;return}
  if(!isOK()){const rj=prof.status==='rejected';nv.hidden=true;a.innerHTML=`<header><h1>${rj?'Qasja nuk u miratua':'Kërkesa u dërgua'}</h1><div class="sub">${rj?'Administratori nuk e miratoi këtë llogari.':'Po pret miratimin nga administratori. Faqja hapet vetë kur të pranohesh.'}</div></header>${CHARS}<div class="box"><div class="meta">${esc(prof.name)} · ${esc(prof.role)}</div><button class="lnk" data-act="logout">Dil</button></div>`;return}
- nv.hidden=false;const na=$('navAdmin');na.hidden=!isAdmin();const pc=members.filter(m=>m.status==='pending').length;na.innerHTML='<span>'+ic('shield')+'</span>Admin'+(pc?' ('+pc+')':'');const un=chat.filter(m=>m.uid!==user.uid&&m.at>chatSeen).length;$('navChat').innerHTML='<span>'+ic('chat')+'</span>Chat'+(un&&tab!=='chat'?' <b class="dot">●</b>':'');
+ nv.hidden=false;const na=$('navAdmin');na.hidden=!isAdmin();const pc=members.filter(m=>m.status==='pending').length;na.innerHTML='<span>'+ic('shield')+'</span>Admin'+(pc?' ('+pc+')':'');const un=chat.filter(m=>m.uid!==user.uid&&m.at>chatSeen).length;$('navChat').innerHTML='<span>'+ic('chat')+'</span><em>Chat</em>'+(un&&tab!=='chat'?'<b class="dot">●</b>':'');$('navMenu').innerHTML='<span>'+ic('menu')+'</span><em>Menu</em>'+(isAdmin()&&pc?'<b class="dot">●</b>':'');
  if(tab==='admin'&&!isAdmin())tab='sot';
- nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));document.querySelectorAll('#menu .mp button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('burger').classList.toggle('on',!!document.querySelector('#menu .mp button.on'));$('burger').innerHTML='☰'+(isAdmin()&&pc?'<b>●</b>':'');$('mprof').innerHTML=`<b>${esc(prof.name)}</b><span>${esc(roleLbl(prof.role))}</span>`;$('mfoot').innerHTML=(pushOn()?'<div class="okp">Njoftimet janë aktive</div>':'<button data-act="push"><span>'+ic('bell')+'</span>Aktivizo njoftimet</button>')+'<button data-act="logout"><span>'+ic('out')+'</span>Dil</button>';
+ nv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.id==='navMenu'?!['sot','inbox','chat'].includes(tab):b.dataset.t===tab));document.querySelectorAll('#menu .mp button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('mprof').innerHTML=`<b>${esc(prof.name)}</b><span>${esc(roleLbl(prof.role))}</span>`;$('mfoot').innerHTML=(pushOn()?'<div class="okp">Njoftimet janë aktive</div>':'<button data-act="push"><span>'+ic('bell')+'</span>Aktivizo njoftimet</button>')+'<button data-act="logout"><span>'+ic('out')+'</span>Dil</button>';
  const head=`${online?'':'<div class="off">Pa internet · ndryshimet ruhen dhe dërgohen kur kthehet interneti</div>'}<header><h1>${tab==='sot'?'Sot':tab==='inbox'?'Detyrat e reja':tab==='admin'?'Admin':tab==='res'?'Rezultatet':tab==='chat'?'Chat':tab==='orar'?'Orari':tab==='hist'?'Historiku':tab==='sale'?'Sale':'Kalendari'}</h1><div class="sub">${D[td()]} · ${new Date().toLocaleDateString('sq-AL',{day:'numeric',month:'long'})}</div></header>`;
  let body='';
  if(tab==='sot'){
@@ -809,8 +810,7 @@ function histBody(){
  return h;
 }
 
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
-$('burger').onclick=()=>{$('menu').hidden=!$('menu').hidden};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='navMenu'){$('menu').hidden=!$('menu').hidden;return}tab=b.dataset.t;render()};
 $('menu').onclick=e=>{const b=e.target.closest('.mp button');if(b){if(b.dataset.act){$('menu').hidden=true;$('app').onclick({target:b});return}tab=b.dataset.t;$('menu').hidden=true;window.scrollTo(0,0);render();return}if(e.target.id==='menu')$('menu').hidden=true};
 $('app').oninput=e=>{if(e.target.classList.contains('rin')||e.target.classList.contains('rw'))updateTotals();if(e.target.id in draft&&e.target.id!=='ph'&&e.target.id!=='vc')draft[e.target.id]=e.target.value;if(e.target.id==='cm')cdraft=e.target.value;if(e.target.id==='hn')hdraft=e.target.value;if((e.target.id||'').startsWith('ta_'))tdraft[e.target.id.slice(3)]=e.target.value};
 $('app').onkeydown=e=>{if(e.target.id==='cm'&&e.key==='Enter'){e.preventDefault();sendChat()}};
